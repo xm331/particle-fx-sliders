@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>粒子光效滑杆合集 · 通用组件预览</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 48px;
+      min-height: 100vh;
+      color: #e8eef8;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(50% 40% at 15% 10%, rgba(38, 92, 82, 0.35), transparent 70%),
+        radial-gradient(50% 45% at 88% 20%, rgba(82, 72, 178, 0.3), transparent 70%),
+        linear-gradient(160deg, #0b1219 0%, #111827 60%, #0d1320 100%);
+    }
+    header { max-width: 980px; margin: 0 auto 28px; }
+    h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: 1px; }
+    header p { margin: 0; color: rgba(220, 232, 248, 0.65); font-size: 13px; line-height: 1.7; }
+    .grid { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; max-width: 980px; margin: 0 auto; }
+    .panel {
+      flex: 1 1 400px;
+      max-width: 460px;
+      padding: 22px 20px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .panel h2 { margin: 0 0 6px; font-size: 17px; }
+    .panel .desc { margin: 0 0 16px; font-size: 12px; color: rgba(220, 232, 248, 0.58); line-height: 1.6; }
+    .mount-box { display: flex; justify-content: center; align-items: center; min-height: 184px; margin-bottom: 16px; }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    button {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07);
+      color: #eaf1ff;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+    button:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.32); }
+    .readout {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      color: #9be6cf;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 9px 12px;
+      border-radius: 10px;
+      min-height: 36px;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 999;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(4, 8, 16, 0.72);
+      backdrop-filter: blur(6px);
+    }
+    .modal-mask.open { display: flex; }
+    .modal-card {
+      width: 380px; max-width: 92vw;
+      padding: 20px; border-radius: 18px;
+      background: #151f2e; border: 1px solid rgba(255,255,255,.14);
+    }
+    .modal-card h3 { margin: 0 0 14px; font-size: 15px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    footer { text-align: center; margin-top: 32px; font-size: 12px; color: rgba(220,232,248,.42); }
+    code { color: #ffd88a; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>粒子光效滑杆合集 · 通用零依赖组件</h1>
+    <p>两个独立单文件组件，无框架、无 CDN。档位映射示例：<code>['none','low','medium','high'][level]</code>。组件内联特效只在「真实拖动/点击」或下方模拟按钮触发，程序调 <code>setLevel</code> 只同步状态不回调。</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>① 展卷山岚 · 金莲破境</h2>
+      <p class="desc">文件：<code>sliders/gufeng-jinlian.js</code><br>青绿山水卷轴随滑块展开，拉到第 3 档（高）触发金莲绽放、流光绫与流星金箔。WebGL 着色器渲染，不支持时自动降级静态渐变。</p>
+      <div class="mount-box"><div id="gu-container" style="width:100%"></div></div>
+      <div class="btns">
+        <button data-g="0">切到 关</button>
+        <button data-g="1">切到 低</button>
+        <button data-g="2">切到 中</button>
+        <button data-g="3">切到 高（爆金莲）</button>
+        <button id="gu-toggle-active">暂停动画</button>
+      </div>
+      <div class="readout" id="gu-log">onChange 日志：等待交互…</div>
+    </section>
+
+    <section class="panel">
+      <h2>② 微型宇宙 · 白玉珠与黑洞</h2>
+      <p class="desc">文件：<code>sliders/mini-universe.js</code><br>白玉珠速度拉伸 + 十字星芒 + 液态流光轨道。点左上角「小火箭」切换卡冈图雅黑洞模式（也可调 <code>setBlackHoleMode</code>）。</p>
+      <div class="mount-box"><div id="mu-container"></div></div>
+      <div class="btns">
+        <button data-u="0">Light</button>
+        <button data-u="1">Mid</button>
+        <button data-u="2">High</button>
+        <button data-u="3">Pro</button>
+        <button id="mu-bh-btn">切到黑洞模式</button>
+        <button id="mu-toggle-active">暂停动画</button>
+      </div>
+      <div class="readout" id="mu-log">onChange 日志：等待交互…</div>
+    </section>
+  </div>
+
+  <div style="text-align:center;margin-top:24px">
+    <button id="open-modal-btn" style="padding:10px 20px;font-size:13px">打开「弹窗内嵌」测试（演示开关弹窗时 setActive 的用法）</button>
+  </div>
+
+  <div class="modal-mask" id="modal-mask">
+    <div class="modal-card">
+      <h3>弹窗内的滑杆（关闭即 setActive(false)，重新打开重新 mount）</h3>
+      <div style="display:flex;justify-content:center"><div id="modal-mount"></div></div>
+      <div class="readout" id="modal-log" style="margin-top:12px">弹窗内滑杆已激活</div>
+      <div class="modal-actions">
+        <button id="close-modal-btn">关闭弹窗（setActive(false)）</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>MIT 开源 · 把 sliders/ 下的 .js 文件（含文件头接入说明）直接甩给任何 AI，即可嵌入任意项目</footer>
+
+  <script src="./sliders/gufeng-jinlian.js"></script>
+  <script src="./sliders/mini-universe.js"></script>
+  <script>
+    var EFFORT = ['none', 'low', 'medium', 'high'];
+
+    // 通过派发真实指针事件到目标档位，触发组件原生完整特效与 onChange（与手拖完全一致）
+    function tapAtLevel(trackEl, level) {
+      var r = trackEl.getBoundingClientRect();
+      // 两个组件的档位 0..3 对应轨道内边距中心附近，这里用四等分视觉中心点即可命中对应档位
+      var ratio = level / 3;
+      var x;
+      if (trackEl.classList.contains('gs-zone')) {
+        // gs 轨道手柄中心范围：22px ~ (width - 22px)
+        var w = trackEl.querySelector('.gs-track').getBoundingClientRect().width;
+        var left = trackEl.querySelector('.gs-track').getBoundingClientRect().left;
+        x = left + 22 + (w - 44) * ratio;
+      } else {
+        // jg 轨道 PAD = 16px
+        x = r.left + 16 + (r.width - 32) * ratio;
+      }
+      var y = r.top + r.height * 0.4;
+      trackEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 99, button: 0, clientX: x, clientY: y }));
+      trackEl.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 99, button: 0, clientX: x, clientY: y }));
+    }
+
+    // 1) 展卷山岚
+    var guActive = true;
+    var guCtrl = window.FXSliders.GuFeng.mount({
+      container: '#gu-container',
+      initialLevel: 0,
+      onChange: function (level) {
+        document.getElementById('gu-log').textContent = 'onChange(level) = ' + level + '  →  reasoning_effort = "' + EFFORT[level] + '"';
+      }
+    });
+    guCtrl.setActive(true);
+    document.querySelectorAll('[data-g]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        tapAtLevel(document.querySelector('#gu-container .gs-zone'), Number(btn.dataset.g));
+      });
+    });
+    document.getElementById('gu-toggle-active').addEventListener('click', function () {
+      guActive = !guActive;
+      guCtrl.setActive(guActive);
+      this.textContent = guActive ? '暂停动画' : '恢复动画';
+    });
+
+    // 2) 微型宇宙
+    var muActive = true;
+    var muCtrl = window.FXSliders.Universe.mount({
+      container: '#mu-container',
+      initialLevel: 1,
+      onChange: function (level, name) {
+        document.getElementById('mu-log').textContent = 'onChange(level, name) = (' + level + ', "' + name + '")';
+      },
+      onModeChange: function (isBh) {
+        document.getElementById('mu-bh-btn').textContent = isBh ? '切回滑杆模式' : '切到黑洞模式';
+      }
+    });
+    muCtrl.setActive(true);
+    document.querySelectorAll('[data-u]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (muCtrl.isBlackHoleMode()) muCtrl.setBlackHoleMode(false);
+        tapAtLevel(document.querySelector('#mu-container .jg-track-wrap'), Number(btn.dataset.u));
+      });
+    });
+    document.getElementById('mu-bh-btn').addEventListener('click', function () {
+      muCtrl.setBlackHoleMode(!muCtrl.isBlackHoleMode());
+    });
+    document.getElementById('mu-toggle-active').addEventListener('click', function () {
+      muActive = !muActive;
+      muCtrl.setActive(muActive);
+      this.textContent = muActive ? '暂停动画' : '恢复动画';
+    });
+
+    // 3) 弹窗内嵌生命周期演示
+    var modalCtrl = null;
+    var modalMask = document.getElementById('modal-mask');
+    document.getElementById('open-modal-btn').addEventListener('click', function () {
+      modalMask.classList.add('open');
+      var box = document.getElementById('modal-mount');
+      box.innerHTML = '';
+      if (modalCtrl) modalCtrl.destroy();
+      modalCtrl = window.FXSliders.Universe.mount({
+        container: box,
+        initialLevel: 2,
+        onChange: function (l, name) {
+          document.getElementById('modal-log').textContent = '弹窗内 onChange: ' + l + ' (' + name + ')';
+        }
+      });
+      // 等弹窗显示后再启动动画
+      requestAnimationFrame(function () { if (modalCtrl) modalCtrl.setActive(true); });
+      document.getElementById('modal-log').textContent = '弹窗已打开：已调用 setActive(true)';
+    });
+    document.getElementById('close-modal-btn').addEventListener('click', function () {
+      if (modalCtrl) modalCtrl.setActive(false);
+      modalMask.classList.remove('open');
+      document.getElementById('modal-log').textContent = '弹窗已关闭：已调用 setActive(false)（动画完全停止）';
+    });
+  </script>
+</body>
+</html>
