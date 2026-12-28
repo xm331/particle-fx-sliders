@@ -1,10 +1,10 @@
 # 粒子光效滑杆合集（particle-fx-sliders）
 
 包含两部分内容，按需自取：
-1. **`sliders/` 通用组件库**：两个**零依赖、零框架、零 CDN** 的四档交互滑杆（古风金莲 + 白玉珠黑洞），独立 `.js` 文件，可嵌入任何网页、H5、Electron、WebView2、浏览器插件、React / Vue 项目或任何支持 HTML+JS 的软件。
+1. **`sliders/` 通用组件库**：两个**零依赖、零框架、零 CDN** 的交互滑杆（古风金莲 **五档：关/低/中/高/极** + 白玉珠黑洞四档），独立 `.js` 文件，可嵌入任何网页、H5、Electron、WebView2、浏览器插件、React / Vue 项目或任何支持 HTML+JS 的软件。
 2. **`cherry-studio/` 现成注入包**：**Cherry Studio 桌面版一键适配包**，不用写代码，双击就能把输入框的原生思考弹窗换成古风金莲摇杆，**自动识别模型真实思考档位、自动改字、真实调档**（详情见 [`cherry-studio/README.md`](./cherry-studio/README.md)）。
 
-- **视觉与特效完整保留**：展卷山岚的金莲破境、微型宇宙的白玉珠拉伸与卡冈图雅黑洞均为原版渲染代码，仅做了通用化外壳封装。
+- **视觉与特效完整保留**：展卷山岚的五档「金莲极境」、微型宇宙的白玉珠拉伸与卡冈图雅黑洞均为原版渲染代码，仅做了通用化外壳封装。
 - **统一接入契约**：两个滑杆的 `mount()` 参数与返回方法完全一致，学会一个就会另一个。
 - **同页多实例安全**：无硬编码 DOM id、不污染宿主页面 `:root` CSS 变量、不改 `document.body` 类名；组件 destroy 后彻底释放 WebGL 与事件监听。
 
@@ -45,7 +45,7 @@ Cherry 适配包详细参数、原理、Mac/Linux 手动启动方式与排障见
 | **NextChat（ChatGPT-Next-Web）桌面版 / 网页版** | Electron / Web | ✅ 能 | ⚠️ **需自己对接**：开源项目推荐直接源码引入组件，在 `onChange` 里改它的 `reasoning_effort` / 推理配置状态；桌面版运行时注入同样要写对应选择器桥。 |
 | **LobeChat 桌面版 / 网页版** | Next.js 网页 / Electron | ✅ 能 | ⚠️ **需自己对接**：推荐直接源码内嵌 `sliders/`，在 `onChange` 里调用它的模型参数更新函数。 |
 | **Open WebUI / LibreChat 等自部署网页平台** | Web 网页 | ✅ 能（改前端模板挂载，或用浏览器油猴脚本注入） | ⚠️ **需自己对接**：在 `onChange` 里把档位映射成该平台发给后端的 `reasoning_effort` 或 `think` 参数。 |
-| **网页版 AI 助手**（DeepSeek、Kimi、豆包、通义、元宝、ChatGPT、Claude、Gemini 等网页版） | 浏览器网页 | ✅ 能（按 `F12` 在 Console 粘贴挂载代码即可显示，或封装成油猴脚本 Tampermonkey） | ⚠️ **受限于官方网页开关**：多数官方网页只有“深度思考：开/关”一个开关，没有 3～4 档强度。可映射成第 1 档关思考、第 4 档开思考（中间档隐藏或不映射）；不控制思考的页面就只能纯展示。 |
+| **网页版 AI 助手**（DeepSeek、Kimi、豆包、通义、元宝、ChatGPT、Claude、Gemini 等网页版） | 浏览器网页 | ✅ 能（按 `F12` 在 Console 粘贴挂载代码即可显示，或封装成油猴脚本 Tampermonkey） | ⚠️ **受限于官方网页开关**：多数官方网页只有“深度思考：开/关”一个开关，没有 3～5 档强度。可映射成第 0 档关思考、最高档（古风版为第 5 档「极」）开思考，中间档隐藏或不映射；不控制思考的页面就只能纯展示。 |
 | **嵌入了 WebView2 网页窗口的桌面软件**（如部分 Windows 工具、IDE 插件面板） | WebView2 | ✅ 能（在该 WebView2 页面里注入或挂载） | ⚠️ **需自己对接**：用宿主暴露的 `window.chrome.webview.postMessage` 或页面自己的参数函数传档。 |
 | **纯原生绘制的客户端**（非 Electron、非 WebView2 的 Qt / C++ / WinUI / Swift 原生控件界面） | 原生非网页 | ❌ 挂不进去 | ❌ 没有 DOM/WebGL 运行环境，网页滑杆无法直接挂载，只能另写原生控件。 |
 | **手机原生 App**（iOS / Android 官方客户端） | 原生 App | ❌ 不能直接注入 | ❌ 手机沙箱不支持这种注入方式。但你自己开发的混合 App（H5 页面 / React Native WebView / uni-app 内嵌网页）可以直接使用 `sliders/`。 |
@@ -98,10 +98,12 @@ Cherry 适配包详细参数、原理、Mac/Linux 手动启动方式与排障见
 
 | 名称 | 文件路径 | 全局对象 | 默认尺寸 | 默认档位文字 | 默认 initialLevel | 特色 |
 | --- | --- | --- | --- | --- | --- | --- |
-| **展卷山岚 · 金莲破境**（Claude 原版视觉） | `sliders/gufeng-jinlian.js` | `window.FXSliders.GuFeng` | 自适应宽度（最大 320px，建议容器宽 280~340px） | `['关','低','中','高']` | `0` | 青绿山水 WebGL 卷轴随滑块展开，行楷金标 + 红印章；**拉到第 3 档触发金莲爆炸、流光绫、流星金箔**。无 WebGL 自动退化为渐变条。 |
-| **微型宇宙 · 白玉珠与黑洞**（Gemini 原版视觉） | `sliders/mini-universe.js` | `window.FXSliders.Universe` | **固定 292px × 174px** | `['Light','Mid','High','Pro']` | `1` | 白玉珠速度拉伸（Squash & Stretch）、十字星芒、彗尾星尘轨道；点左上角**小火箭**切换 3D 引力透镜**黑洞 Pro Max**（纯视觉形态切换，不改变档位值）。 |
+| **展卷山岚 · 金莲极境**（五档，Claude 原版视觉） | `sliders/gufeng-jinlian.js` | `window.FXSliders.GuFeng` | 自适应宽度（最大 320px，建议容器宽 280~340px） | `['关','低','中','高','极']` | `0` | 青绿山水 WebGL 卷轴随滑块展开，行楷金标 + 红印章；**拉到第 3 档触发金莲爆炸、流光绫、流星金箔**；**点顶部小折扇进第 5 档「极」**——长卷尽展、靛青夜空 + 金碧山河 + 星河灯火，再点一次回到「高」。内嵌子集化毛笔楷书字体，断网也有行楷金标。无 WebGL 自动退化为渐变条。 |
+| **微型宇宙 · 白玉珠与黑洞**（四档，Gemini 原版视觉） | `sliders/mini-universe.js` | `window.FXSliders.Universe` | **固定 292px × 174px** | `['Light','Mid','High','Pro']` | `1` | 白玉珠速度拉伸（Squash & Stretch）、十字星芒、彗尾星尘轨道；点左上角**小火箭**切换 3D 引力透镜**黑洞 Pro Max**（纯视觉形态切换，不改变档位值）。 |
 
-> 兼容说明：`gufeng-jinlian.js` 同时挂载 `window.GuFengEffortSlider`（仅当该全局名未被占用时），方便原有代码直接替换文件。
+> **五档说明（展卷山岚）**：滑轨本身是 4 个物理槽位（关/低/中/高），`onChange` 回调值是 `0~4`；第 5 档「极」不走滑轨，由卡片顶部的小折扇按钮切换（键盘 ← → 只在 0~3 之间走）。微型宇宙仍是 0~3 四档。
+>
+> 兼容说明：`gufeng-jinlian.js` 同时挂载 `window.GuFengEffortSlider`（仅当该全局名未被占用时），方便原有代码直接替换文件；也支持 CommonJS `require()`。
 
 ---
 
@@ -117,9 +119,9 @@ Cherry 适配包详细参数、原理、Mac/Linux 手动启动方式与排障见
 <script>
   var ctrl = window.FXSliders.GuFeng.mount({
     container: '#my-slider',        // 传 DOM 元素或选择器字符串都行
-    initialLevel: 0,                // 0, 1, 2, 3
-    onChange: function (level) {    // 用户拖动或按方向键时触发，level 为 0/1/2/3
-      var effortMap = ['none', 'low', 'medium', 'high'];
+    initialLevel: 0,                // 0, 1, 2, 3, 4（4 = 极）
+    onChange: function (level) {    // 用户拖动 / 按方向键 / 点顶部折扇时触发，level 为 0~4
+      var effortMap = ['none', 'low', 'medium', 'high', 'xhigh'];
       console.log('档位:', level, '对应思考强度:', effortMap[level]);
       // 在这里调你自己的接口 / 发消息给后端
     }
@@ -143,13 +145,13 @@ Cherry 适配包详细参数、原理、Mac/Linux 手动启动方式与排障见
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `container` | `HTMLElement` 或 CSS 选择器 `string` | ✅ | 组件挂载到的容器元素（必须已存在于 DOM）。不会自动往 `body` 塞东西。 |
-| `initialLevel` | `number` (0~3) | 否 | 初始档位（展卷山岚默认 `0`，微型宇宙默认 `1`）。 |
+| `initialLevel` | `number` (0~4) | 否 | 初始档位（展卷山岚 `0~4`，默认 `0`；微型宇宙 `0~3`，默认 `1`）。 |
 | `onChange` | `function(level, name?)` | 否 | 用户交互改档时回调。展卷山岚回调 `(level)`；微型宇宙额外带第二个参数 `(level, name)`（如 `'Pro'`）。 |
-| `labels` | `[string, string, string, string]` | 否 | 自定义 4 个档位文字（默认值见上表，不传则 100% 原版文案）。 |
+| `labels` | `string[]` | 否 | 自定义档位文字：展卷山岚传 **5 个**（默认 `['关','低','中','高','极']`），微型宇宙传 **4 个**；不传或长度不对则 100% 用原版文案。 |
 
 **各自专属可选参数**（不影响默认外观）：
 
-- 展卷山岚：`title`（左上标题，默认 `'神思'`）、`subtitle`（副标题，默认 `'思考强度'`）、`poems`（4 档题诗数组，默认 `['止水无波','微岚初起','流云出岫','气象万千']`）。
+- 展卷山岚：`title`（左上标题，默认 `'神思'`）、`subtitle`（副标题，默认 `'思考强度'`）、`poems`（5 档题诗数组，默认 `['止水无波','微岚初起','流云出岫','气象万千','千里江山']`）。
 - 微型宇宙：`caption`（默认 `'思考强度'`）、`bhLabel`（黑洞模式胶囊文字，默认 `'Pro Max'`）、`bhCaption`（默认 `'宇宙核心'`）、`blackHoleMode`（初始直接进黑洞模式，默认 `false`）、`onModeChange(function(isBlackHole))`（火箭切换黑洞时回调）。
 
 ### 返回的 `ctrl` 方法
@@ -157,7 +159,7 @@ Cherry 适配包详细参数、原理、Mac/Linux 手动启动方式与排障见
 | 方法 | 作用 |
 | --- | --- |
 | `ctrl.setLevel(level)` | **程序外部同步档位**：只改视觉和文字，**绝不触发 `onChange`**（防止状态回环死循环）。 |
-| `ctrl.getLevel()` | 返回当前档位 `0 / 1 / 2 / 3`（微型宇宙另有别名 `getIndex()`）。 |
+| `ctrl.getLevel()` | 返回当前档位（展卷山岚 `0~4`，`4` 即「极」；微型宇宙 `0~3`，另有别名 `getIndex()`）。 |
 | `ctrl.setActive(bool)` | `true` 启动动画循环；`false` 彻底停止 rAF（微型宇宙还会暂停 CSS 边框动画）并保留当前静态画面。 |
 | `ctrl.destroy()` | 销毁实例：解绑全部事件、停循环、断开 ResizeObserver、释放 WebGL context、移除 DOM（最后一个实例销毁时连共享 `<style>` 一起移除）。重复调用安全。 |
 | `ctrl.el` | 组件根 DOM 节点，方便外层调间距/缩放。 |
@@ -218,7 +220,7 @@ export default function UniverseSlider({ level, onChange }) {
 1. 把 .js 文件放进项目合适的位置（或读取它的代码按项目规范引入），不要修改文件内部任何 CSS 数值、WebGL 着色器、动画曲线、颜色与粒子参数——视觉必须保持原样。
 2. 先检查项目技术栈（纯 HTML / React / Vue / Electron 渲染进程 / WebView2 等），用组件自带的 mount({ container, initialLevel, onChange }) 挂载，挂载后调用 setActive(true)。
 3. 如果嵌入的是弹窗/抽屉/气泡浮层：弹窗打开显示时调 ctrl.setActive(true)，关闭隐藏时调 ctrl.setActive(false)；组件卸载时务必调 ctrl.destroy()。
-4. 把我业务里的状态变量（初始档位、外部档位切换）通过 initialLevel 和 ctrl.setLevel(v) 同步；把用户改档通过 onChange(level) 接到我现有的参数更新函数上。档位对应关系：0=关/none，1=低/low，2=中/medium，3=高/high（如果项目有自己的映射表就按项目的来）。不要靠监听 DOM 模拟点击第三方原生按钮——直接在我的代码层读写参数。
+4. 把我业务里的状态变量（初始档位、外部档位切换）通过 initialLevel 和 ctrl.setLevel(v) 同步；把用户改档通过 onChange(level) 接到我现有的参数更新函数上。档位对应关系：0=关/none，1=低/low，2=中/medium，3=高/high，4=极/xhigh（第 5 档仅展卷山岚有；微型宇宙为 0~3。如果项目有自己的映射表就按项目的来）。不要靠监听 DOM 模拟点击第三方原生按钮——直接在我的代码层读写参数。
 5. 组件默认文案、专属方法（如微型宇宙的 setBlackHoleMode）都在文件头注释里写清楚了，按需使用即可。
 我的目标嵌入位置/需求是：【在这里写你想嵌到哪里、档位对应什么功能】
 ```
@@ -231,7 +233,7 @@ export default function UniverseSlider({ level, onChange }) {
 particle-fx-sliders/
 ├── README.md                       # 总说明（通用组件用法 + 市面软件适配对照表 + Cherry 适配原理）
 ├── LICENSE                         # MIT 开源协议，可自由商用/修改/分发
-├── index.html                      # 本地双击即可运行的双组件预览 + 弹窗测试页
+├── index.html                      # 本地双击即可运行的双组件预览 + 弹窗测试页（含五档演示）
 ├── cherry-studio/                  # ★ Cherry Studio 桌面版一键注入适配包（古风摇杆自动读档位）
 │   ├── README.md                   # Cherry 注入包专用说明（一键启动/还原/FAQ）
 │   ├── start-slider.cmd            # 双击一键启动 Cherry 并注入古风摇杆
@@ -242,11 +244,11 @@ particle-fx-sliders/
 │   ├── gufeng_bridge.js            # Cherry 原生思考档位桥接层（N 档自动适配）
 │   └── gufeng_slider_v7_lib.js     # 带动态改字接口的古风滑杆 WebGL 核心库
 └── sliders/                        # 两个独立通用网页滑杆组件（可嵌任何网页/前端项目）
-    ├── gufeng-jinlian.js           # 展卷山岚 · 金莲破境（window.FXSliders.GuFeng）
+    ├── gufeng-jinlian.js           # 展卷山岚 · 金莲极境 五档（window.FXSliders.GuFeng）
     └── mini-universe.js            # 微型宇宙 · 白玉珠与黑洞（window.FXSliders.Universe）
 ```
 
 ## 许可与致谢
 
 - 开源协议：[MIT](./LICENSE)，拿去随便用。
-- 原版视觉与交互分别由 Claude（展卷山岚 v7）与 Gemini（微型宇宙 V4）创作，本仓库负责剥离特定软件桥接层、统一通用接口与多实例隔离封装。
+- 原版视觉与交互分别由 Claude（展卷山岚，现为 v13 五档「金莲极境」）与 Gemini（微型宇宙 V4）创作，本仓库负责剥离特定软件桥接层、统一通用接口与多实例隔离封装。

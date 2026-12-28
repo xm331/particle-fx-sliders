@@ -76,19 +76,20 @@
 <body>
   <header>
     <h1>粒子光效滑杆合集 · 通用零依赖组件</h1>
-    <p>两个独立单文件组件，无框架、无 CDN。档位映射示例：<code>['none','low','medium','high'][level]</code>。组件内联特效只在「真实拖动/点击」或下方模拟按钮触发，程序调 <code>setLevel</code> 只同步状态不回调。</p>
+    <p>两个独立单文件组件，无框架、无 CDN。档位映射示例：<code>['none','low','medium','high','xhigh'][level]</code>（古风版五档 0~4，第 5 档「极」点卡片顶部折扇切换）。组件内联特效只在「真实拖动/点击」或下方模拟按钮触发，程序调 <code>setLevel</code> 只同步状态不回调。</p>
   </header>
 
   <div class="grid">
     <section class="panel">
-      <h2>① 展卷山岚 · 金莲破境</h2>
-      <p class="desc">文件：<code>sliders/gufeng-jinlian.js</code><br>青绿山水卷轴随滑块展开，拉到第 3 档（高）触发金莲绽放、流光绫与流星金箔。WebGL 着色器渲染，不支持时自动降级静态渐变。</p>
+      <h2>① 展卷山岚 · 金莲极境（五档）</h2>
+      <p class="desc">文件：<code>sliders/gufeng-jinlian.js</code><br>青绿山水卷轴随滑块展开，拉到第 3 档（高）触发金莲绽放、流光绫与流星金箔；点卡片顶部小折扇进第 5 档「极」——长卷尽展、靛青夜空 + 金碧山河 + 星河灯火，再点一次回到「高」。WebGL 着色器渲染，不支持时自动降级静态渐变。</p>
       <div class="mount-box"><div id="gu-container" style="width:100%"></div></div>
       <div class="btns">
         <button data-g="0">切到 关</button>
         <button data-g="1">切到 低</button>
         <button data-g="2">切到 中</button>
         <button data-g="3">切到 高（爆金莲）</button>
+        <button id="gu-ultra-btn">点折扇进「极」（第 5 档）</button>
         <button id="gu-toggle-active">暂停动画</button>
       </div>
       <div class="readout" id="gu-log">onChange 日志：等待交互…</div>
@@ -130,7 +131,7 @@
   <script src="./sliders/gufeng-jinlian.js"></script>
   <script src="./sliders/mini-universe.js"></script>
   <script>
-    var EFFORT = ['none', 'low', 'medium', 'high'];
+    var EFFORT = ['none', 'low', 'medium', 'high', 'xhigh'];
 
     // 通过派发真实指针事件到目标档位，触发组件原生完整特效与 onChange（与手拖完全一致）
     function tapAtLevel(trackEl, level) {
@@ -166,6 +167,11 @@
       btn.addEventListener('click', function () {
         tapAtLevel(document.querySelector('#gu-container .gs-zone'), Number(btn.dataset.g));
       });
+    });
+    // 第 5 档「极」不走滑轨：直接点组件顶部的小折扇（等同用户手点）
+    document.getElementById('gu-ultra-btn').addEventListener('click', function () {
+      var fan = document.querySelector('#gu-container .gs-ultra');
+      if (fan) fan.click();
     });
     document.getElementById('gu-toggle-active').addEventListener('click', function () {
       guActive = !guActive;
