@@ -3,101 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>粒子光效滑杆合集 · 通用组件预览</title>
+  <title>古风展卷山岚 v15 · 思考强度滑杆（通用零依赖组件与 Cherry Studio 注入包）</title>
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 32px 20px 48px;
-      min-height: 100vh;
-      color: #e8eef8;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      margin: 0; padding: 32px 20px 56px; min-height: 100vh;
+      color: #e8eef8; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       background:
-        radial-gradient(50% 40% at 15% 10%, rgba(38, 92, 82, 0.35), transparent 70%),
-        radial-gradient(50% 45% at 88% 20%, rgba(82, 72, 178, 0.3), transparent 70%),
-        linear-gradient(160deg, #0b1219 0%, #111827 60%, #0d1320 100%);
+        radial-gradient(50% 40% at 12% 8%, rgba(38, 92, 82, 0.38), transparent 70%),
+        radial-gradient(50% 45% at 90% 16%, rgba(82, 72, 178, 0.26), transparent 70%),
+        linear-gradient(160deg, #0a1116 0%, #111827 60%, #0d1320 100%);
     }
-    header { max-width: 980px; margin: 0 auto 28px; }
-    h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: 1px; }
-    header p { margin: 0; color: rgba(220, 232, 248, 0.65); font-size: 13px; line-height: 1.7; }
-    .grid { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; max-width: 980px; margin: 0 auto; }
+    a { color: #ffd88a; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { max-width: 1120px; margin: 0 auto 26px; }
+    h1 { margin: 0 0 10px; font-size: 25px; letter-spacing: 1px; color: #f4e2b0; }
+    header p { margin: 4px 0; color: rgba(220, 232, 248, 0.72); font-size: 13.5px; line-height: 1.75; }
+    .pill-link { display: inline-block; margin-top: 10px; margin-right: 10px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(240,217,140,.4); background: rgba(240,217,140,.08); color: #f5dc96; font-size: 12.5px; text-decoration: none; }
+    .pill-link:hover { background: rgba(240,217,140,.16); text-decoration: none; }
+    .grid { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; max-width: 1120px; margin: 0 auto; }
     .panel {
-      flex: 1 1 400px;
-      max-width: 460px;
-      padding: 22px 20px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      flex: 1 1 480px; max-width: 550px; padding: 22px 20px; border-radius: 20px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.09);
     }
-    .panel h2 { margin: 0 0 6px; font-size: 17px; }
-    .panel .desc { margin: 0 0 16px; font-size: 12px; color: rgba(220, 232, 248, 0.58); line-height: 1.6; }
-    .mount-box { display: flex; justify-content: center; align-items: center; min-height: 184px; margin-bottom: 16px; }
+    .panel.wide { flex: 1 1 100%; max-width: 1120px; }
+    .panel h2 { margin: 0 0 6px; font-size: 17px; color: #f0dfb5; }
+    .panel .desc { margin: 0 0 16px; font-size: 12.5px; color: rgba(220, 232, 248, 0.64); line-height: 1.7; }
+    .mount-box { display: flex; justify-content: center; align-items: center; min-height: 180px; margin-bottom: 14px; }
     .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     button {
-      padding: 7px 13px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.07);
-      color: #eaf1ff;
-      font-size: 12px;
-      cursor: pointer;
+      padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07); color: #eaf1ff; font-size: 12px; cursor: pointer;
       transition: background .2s, border-color .2s;
     }
     button:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.32); }
+    button.sel { background: rgba(240,217,140,.2); border-color: rgba(240,217,140,.7); color: #ffe49e; }
     .readout {
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 12px;
-      color: #9be6cf;
-      background: rgba(0, 0, 0, 0.25);
-      padding: 9px 12px;
-      border-radius: 10px;
-      min-height: 36px;
-      line-height: 1.5;
-      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: #9be6cf;
+      background: rgba(0, 0, 0, 0.28); padding: 10px 12px; border-radius: 10px; min-height: 38px; line-height: 1.65; word-break: break-word;
     }
-    .modal-mask {
-      position: fixed; inset: 0; z-index: 999;
-      display: none; align-items: center; justify-content: center;
-      background: rgba(4, 8, 16, 0.72);
-      backdrop-filter: blur(6px);
+    .two-col { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .two-col > div { flex: 1 1 460px; min-width: 0; }
+    pre {
+      margin: 0 0 12px; padding: 14px 15px; border-radius: 12px; background: #0b1319;
+      border: 1px solid rgba(255,255,255,.1); color: #c7f3e3; font-size: 12px; line-height: 1.65;
+      overflow-x: auto; white-space: pre; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     }
+    .code-title { font-size: 13.5px; color: #ffd88a; margin: 14px 0 6px; font-weight: 600; }
+    .native-stage { position: relative; background: rgba(0,0,0,.22); border: 1px dashed rgba(255,255,255,.14); border-radius: 14px; padding: 22px 16px 18px; margin-bottom: 12px; }
+    .native-btn { padding: 7px 14px; border-radius: 10px; font-size: 13px; }
+    .native-pop { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #16221f; border: 1px solid rgba(240,217,140,.22); }
+    .native-pop [role=radio] { display: block; width: 100%; text-align: left; border-radius: 6px; margin: 3px 0; border: none; background: transparent; }
+    .native-pop [role=radio][aria-checked="true"] { background: rgba(240,217,140,.2); color: #ffe49e; }
+    .modal-mask { position: fixed; inset: 0; z-index: 999; display: none; align-items: center; justify-content: center; background: rgba(4, 8, 16, 0.72); backdrop-filter: blur(6px); }
     .modal-mask.open { display: flex; }
-    .modal-card {
-      width: 380px; max-width: 92vw;
-      padding: 20px; border-radius: 18px;
-      background: #151f2e; border: 1px solid rgba(255,255,255,.14);
-    }
-    .modal-card h3 { margin: 0 0 14px; font-size: 15px; }
+    .modal-card { width: 380px; max-width: 92vw; padding: 20px; border-radius: 18px; background: #151f2e; border: 1px solid rgba(255,255,255,.14); }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-    footer { text-align: center; margin-top: 32px; font-size: 12px; color: rgba(220,232,248,.42); }
+    footer { text-align: center; margin-top: 32px; font-size: 12px; color: rgba(220,232,248,.45); line-height: 1.8; }
+    pre::-webkit-scrollbar { height: 7px; width: 7px; }
+    pre::-webkit-scrollbar-track { background: rgba(255,255,255,.04); border-radius: 4px; }
+    pre::-webkit-scrollbar-thumb { background: rgba(240,217,140,.28); border-radius: 4px; }
     code { color: #ffd88a; }
   </style>
 </head>
 <body>
   <header>
-    <h1>粒子光效滑杆合集 · 通用零依赖组件</h1>
-    <p>两个独立单文件组件，无框架、无 CDN。档位映射示例：<code>['none','low','medium','high','xhigh'][level]</code>（古风版五档 0~4，第 5 档「极」点卡片顶部折扇切换）。组件内联特效只在「真实拖动/点击」或下方模拟按钮触发，程序调 <code>setLevel</code> 只同步状态不回调。</p>
+    <h1>展卷山岚 · 金莲极境 v15 —— 古风思考强度滑杆</h1>
+    <p><strong>位置对号固定五名：</strong>不管模型原生叫「超高 / 极高 / 极致 / ultra_max」，只按它的档位先后顺序 1~N 对上咱们的 <code>关 / 低 / 中 / 高 / 极</code>；<strong>6、7 档及以上自动抽掉中间水档</strong>（首尾最低与最高必留，中间均匀抽代表档）。</p>
+    <p><strong>视觉：</strong>第 4 格「高」拉到头画卷自动展开慢流、拉杆隐去；折扇第 5 档「极」金莲瞬间怒放炸裂成金瓣雨，一青一红两条丝带绕莲一圈飞走，留下靛青夜空山水快流。左上大字档名、右侧古诗、无印章。</p>
+    <div>
+      <a class="pill-link" href="https://github.com/xm331/particle-fx-sliders" target="_blank">GitHub 仓库</a>
+      <a class="pill-link" href="./cherry-studio/" target="_blank">Cherry Studio 一键注入包（目录）</a>
+      <a class="pill-link" href="#howto">跳到接入代码示例 ↓</a>
+    </div>
   </header>
 
   <div class="grid">
-    <section class="panel">
-      <h2>① 展卷山岚 · 金莲极境（五档）</h2>
-      <p class="desc">文件：<code>sliders/gufeng-jinlian.js</code><br>青绿山水卷轴随滑块展开，拉到第 3 档（高）触发金莲绽放、流光绫与流星金箔；点卡片顶部小折扇进第 5 档「极」——长卷尽展、靛青夜空 + 金碧山河 + 星河灯火，再点一次回到「高」。WebGL 着色器渲染，不支持时自动降级静态渐变。</p>
-      <div class="mount-box"><div id="gu-container" style="width:100%"></div></div>
-      <div class="btns">
-        <button data-g="0">切到 关</button>
-        <button data-g="1">切到 低</button>
-        <button data-g="2">切到 中</button>
-        <button data-g="3">切到 高（爆金莲）</button>
-        <button id="gu-ultra-btn">点折扇进「极」（第 5 档）</button>
-        <button id="gu-toggle-active">暂停动画</button>
+    <section class="panel wide">
+      <h2>① 在线试玩：模型档位自动跟随模拟器（通用数据接入模式）</h2>
+      <p class="desc">点击下方按钮模拟「切换不同思考档位的模型」。下面面板直接调用通用桥 <code>GuFengAdapter</code> 挂载（内嵌 <code>sliders/gufeng-jinlian.js</code>），观察档位名、折扇显隐、古诗与触发到底层的真实参数值：</p>
+      <div class="btns" id="preset-btns">
+        <button data-p="2">2 档模型（低 / 高）</button>
+        <button data-p="3">3 档模型（低 / 中 / 高）</button>
+        <button data-p="4">4 档模型（关 / 低 / 中 / 高）</button>
+        <button data-p="5" class="sel">5 档模型（含折扇「极」）</button>
+        <button data-p="6">6 档模型（自动抽水档）</button>
+        <button data-p="7">7 档乱名模型（超高/极致/ultra…）</button>
       </div>
-      <div class="readout" id="gu-log">onChange 日志：等待交互…</div>
+      <div class="mount-box" style="min-height:190px"><div id="gu-container" style="width:100%;max-width:360px"></div></div>
+      <div class="readout" id="gu-map">映射关系加载中…</div>
+      <div class="readout" id="gu-log" style="margin-top:8px">onChange 日志：请拖动滑块或点顶部折扇试试…</div>
     </section>
 
     <section class="panel">
-      <h2>② 微型宇宙 · 白玉珠与黑洞</h2>
-      <p class="desc">文件：<code>sliders/mini-universe.js</code><br>白玉珠速度拉伸 + 十字星芒 + 液态流光轨道。点左上角「小火箭」切换卡冈图雅黑洞模式（也可调 <code>setBlackHoleMode</code>）。</p>
+      <h2>② 接管原生弹窗演示（给其他中转站 / 网页用）</h2>
+      <p class="desc">下面虚线框模拟<strong>另一个网站</strong>的原生思考按钮与单选菜单。我们用 <code>GuFengAdapter.attach({ trigger: ... })</code> 自动接管它：原生按钮被隐藏，旁边冒出古风胶囊；点开我们的齿轮/折扇，会直接点开它下面的原生菜单替你勾选对应的真实选项。</p>
+      <div class="native-stage" id="native-stage">
+        <div style="font-size:12px;color:rgba(220,232,248,.55);margin-bottom:8px">模拟某中转站输入框工具栏 ↓</div>
+        <button class="native-btn" id="demo-native-btn" aria-expanded="false" aria-controls="demo-native-pop">思考强度：高</button>
+        <div class="native-pop" id="demo-native-pop" role="radiogroup"></div>
+      </div>
+      <div class="btns">
+        <button data-np="4">模拟模型原生 4 档</button>
+        <button data-np="5" class="sel">模拟模型原生 5 档</button>
+        <button data-np="6">模拟模型原生 6 档</button>
+        <button id="open-native-demo">点开古风面板试试 ↑</button>
+      </div>
+      <div class="readout" id="native-log">原生菜单当前勾选值：等待自动探测…</div>
+    </section>
+
+    <section class="panel">
+      <h2>③ 微型宇宙 · 白玉珠与黑洞（另一款独立滑杆）</h2>
+      <p class="desc">文件：<code>sliders/mini-universe.js</code>。白玉珠速度拉伸 + 十字星芒 + 液态流光轨道。点左上角「小火箭」切换卡冈图雅黑洞模式（也可调 <code>setBlackHoleMode</code>）。</p>
       <div class="mount-box"><div id="mu-container"></div></div>
       <div class="btns">
         <button data-u="0">Light</button>
@@ -108,16 +125,76 @@
         <button id="mu-toggle-active">暂停动画</button>
       </div>
       <div class="readout" id="mu-log">onChange 日志：等待交互…</div>
+      <div style="margin-top:12px"><button id="open-modal-btn">打开「弹窗内嵌」生命周期演示</button></div>
     </section>
-  </div>
 
-  <div style="text-align:center;margin-top:24px">
-    <button id="open-modal-btn" style="padding:10px 20px;font-size:13px">打开「弹窗内嵌」测试（演示开关弹窗时 setActive 的用法）</button>
+    <section class="panel wide" id="howto">
+      <h2>④ 三种接入方式 · 复制即用</h2>
+      <p class="desc">主要两个文件都在 <code>sliders/</code> 目录：<code>gufeng-jinlian.js</code>（滑杆本体）+ <code>gufeng-adapter.js</code>（通用桥接，按需二选一或一起引入）。</p>
+
+      <div class="code-title">方式 A：普通网页 / H5 内嵌（最省事，3 行挂载）</div>
+      <pre id="snippet-a">&lt;div id="box" style="max-width:340px"&gt;&lt;/div&gt;
+&lt;script src="./sliders/gufeng-jinlian.js"&gt;&lt;/script&gt;
+&lt;script src="./sliders/gufeng-adapter.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  GuFengAdapter.attach({
+    mount: '#box',
+    gears: ['none', 'low', 'medium', 'high', 'max'], // 模型真实档位，顺序即位置
+    onChange: function (val, info) {
+      // 用户切档：val 就是底层真实值（如 'medium'），info.label 是我们显示的名字
+      console.log('显示：' + info.label + ' → 调用参数：' + val);
+    }
+  });
+&lt;/script&gt;</pre>
+
+      <div class="two-col">
+        <div>
+          <div class="code-title">方式 B：接入自己的网站 / AI 中转站参数函数</div>
+          <pre>&lt;script&gt;
+  // 1) 你的后端接口接收的真实参数值放 values 里
+  var MODEL_GEARS = ['off', 'l1', 'l2', 'hi', 'ultra_pro', 'ultra_max']; // 6档自动抽水档
+  var adapter = GuFengAdapter.attach({
+    trigger: '#my-native-btn',     // 在原生按钮旁插古风小胶囊，点开浮层
+    position: 'above',
+    gears: ['关闭', '轻度', '中等', '高超', '极一', '超极致'], // 名字随便起
+    values: MODEL_GEARS,
+    onChange: function (val, info) {
+      // 在你的代码里修改发给模型的 reasoning_effort / think 参数
+      window.MY_CHAT_PARAMS.reasoning_effort = val;
+    }
+  });
+
+  // 2) 用户换模型时，一行同步新模型档位与当前值：
+  // adapter.setGears(newModelGears, newModelValues, currentVal);
+&lt;/script&gt;</pre>
+        </div>
+        <div>
+          <div class="code-title">方式 C：自动接管网站已有的单选弹窗（不传 gears）</div>
+          <pre>&lt;script&gt;
+  GuFengAdapter.attach({
+    trigger: 'button.thinking-btn', // 网站原生思考按钮（CSS选择器/元素/函数）
+    popoverItemSelector: 'button[role="radio"]', // 弹窗里的档位元素选择器
+    valueAttr: 'value',             // 真实值在哪个属性上（默认尝试 value / data-value）
+    skipValues: ['default'],        // 忽略的占位项
+    onChange: function (val, info) { // 可选：调档成功后通知你
+      console.log('原生单选已切到：', val);
+    }
+    // 默认行为：自动点开原生弹窗、替你 .click() 对应的那个选项，无需自己写 onChange
+  });
+&lt;/script&gt;</pre>
+        </div>
+      </div>
+
+      <div class="code-title">方式 D：Cherry Studio 桌面版一键安装（Windows 一键脚本 / 守护自动补注 / 一键还原）</div>
+      <p style="font-size:13px;color:rgba(232,238,248,.78);line-height:1.8;margin:0">
+        直接下载仓库里的 <code>cherry-studio/</code> 文件夹，双击 <code>start-slider.cmd</code> 即可（纯 CDP 内存注入，不改 Cherry 安装包与数据库）。双击 <code>stop-restore.cmd</code> 一键还原官方界面。详细说明见仓库 <a href="https://github.com/xm331/particle-fx-sliders/tree/main/cherry-studio">cherry-studio/README.md</a>。
+      </p>
+    </section>
   </div>
 
   <div class="modal-mask" id="modal-mask">
     <div class="modal-card">
-      <h3>弹窗内的滑杆（关闭即 setActive(false)，重新打开重新 mount）</h3>
+      <h3 style="margin:0 0 12px;font-size:15px">弹窗内的滑杆（关闭即 setActive(false)）</h3>
       <div style="display:flex;justify-content:center"><div id="modal-mount"></div></div>
       <div class="readout" id="modal-log" style="margin-top:12px">弹窗内滑杆已激活</div>
       <div class="modal-actions">
@@ -126,26 +203,133 @@
     </div>
   </div>
 
-  <footer>MIT 开源 · 把 sliders/ 下的 .js 文件（含文件头接入说明）直接甩给任何 AI，即可嵌入任意项目</footer>
+  <footer>
+    MIT 开源 · 零依赖、无框架、无 CDN · 两个组件均可独立使用<br/>
+    通用组件 API 统一：<code>mount / setLevel / setLabels / setActive / destroy</code>，把 <code>sliders/</code> 下的 .js 文件直接甩给任何 AI 即可接入
+  </footer>
 
   <script src="./sliders/gufeng-jinlian.js"></script>
+  <script src="./sliders/gufeng-adapter.js"></script>
   <script src="./sliders/mini-universe.js"></script>
   <script>
-    var EFFORT = ['none', 'low', 'medium', 'high', 'xhigh'];
+    // ---------------- 1) 模型档位跟随模拟器 ----------------
+    var PRESETS = {
+      2: { gears: ['none', 'auto'], values: ['none', 'auto'], label: '2 档（none / auto → 低 / 高）' },
+      3: { gears: ['low', 'medium', 'high'], values: ['low', 'medium', 'high'], label: '3 档（low / medium / high → 低 / 中 / 高）' },
+      4: { gears: ['none', 'low', 'high', 'max'], values: ['none', 'low', 'high', 'max'], label: '4 档（none / low / high / max → 关 / 低 / 中 / 高）' },
+      5: { gears: ['none', 'low', 'medium', 'high', 'max'], values: ['none', 'low', 'medium', 'high', 'max'], label: '5 档（none / low / medium / high / max → 关 / 低 / 中 / 高 / 极）' },
+      6: { gears: ['none', 'minimal', 'low', 'medium', 'high', 'max'], values: ['none', 'minimal', 'low', 'medium', 'high', 'max'], label: '6 档（自动抽掉水档 minimal，保留首尾）' },
+      7: { gears: ['全关', '微弱', '轻度', '均衡', '极高', '极致'], values: ['off', 'tiny', 'light', 'mid', 'xhi', 'ultra_pro'], label: '7 档乱名（共 6 项演示自动抽 5 档）' }
+    };
+    PRESETS[7] = { gears: ['全关', '微弱', '轻度', '均衡', '增强', '超高', '超高级极致'], values: ['off', 'tiny', 'light', 'mid', 'hi', 'xhi', 'ultra_pro'], label: '7 档乱名（超高/极致等名字全部忽略，按顺序抽 5 档）' };
 
-    // 通过派发真实指针事件到目标档位，触发组件原生完整特效与 onChange（与手拖完全一致）
+    var guAd = null, guActiveKey = '5';
+    function renderMap(ad) {
+      var s = ad.getState();
+      var pairs = s.labels.map(function (lb, i) { return lb + ' → ' + s.nativeVals[i]; });
+      return '当前映射：' + s.labels.join(' / ') + '\n位置对号底层值：' + pairs.join('　|　');
+    }
+    function loadPreset(k) {
+      guActiveKey = String(k);
+      if (guAd) guAd.destroy();
+      var box = document.getElementById('gu-container');
+      box.innerHTML = '';
+      var p = PRESETS[k];
+      guAd = window.GuFengAdapter.attach({
+        mount: box,
+        gears: p.gears,
+        values: p.values,
+        initialValue: p.values.length >= 5 ? p.values[1] : p.values[0],
+        onChange: function (val, info) {
+          document.getElementById('gu-log').textContent = 'onChange 触发 → 我们显示「' + info.label + '」（第 ' + (info.index + 1) + ' 格） ⇒ 底层真实参数值 = "' + val + '"（原生第 ' + (info.nativeIndex + 1) + ' 档）';
+        }
+      });
+      document.getElementById('gu-map').textContent = p.label + '\n' + renderMap(guAd);
+      document.querySelectorAll('[data-p]').forEach(function (b) { b.classList.toggle('sel', b.dataset.p === guActiveKey); });
+    }
+    document.querySelectorAll('[data-p]').forEach(function (btn) {
+      btn.addEventListener('click', function () { loadPreset(Number(btn.dataset.p)); });
+    });
+    loadPreset(5);
+
+    // ---------------- 2) 模拟原生弹窗接管 ----------------
+    var NP_SETS = {
+      4: [['none', '关闭'], ['low', '低'], ['high', '高'], ['max', '最大']],
+      5: [['none', '关闭'], ['low', '低'], ['medium', '中'], ['high', '高'], ['max', '最大']],
+      6: [['none', '关闭'], ['minimal', '最小'], ['low', '低'], ['medium', '中'], ['high', '高'], ['ultra_max', '超极致']]
+    };
+    var demoNativeAd = null, npKey = '5';
+    var demoBtn = document.getElementById('demo-native-btn');
+    var demoPop = document.getElementById('demo-native-pop');
+    demoBtn.setAttribute('data-gu-demo', '1');
+
+    function readDemoChecked() {
+      var c = demoPop.querySelector('[aria-checked="true"]');
+      var v = c ? c.getAttribute('value') : 'none';
+      document.getElementById('native-log').textContent = '原生菜单当前打勾 value = "' + v + '" ｜ 原生按钮文字 = "' + demoBtn.textContent + '"';
+      return v;
+    }
+    demoBtn.addEventListener('click', function () {
+      var open = demoBtn.getAttribute('aria-expanded') === 'true';
+      demoBtn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      demoPop.style.display = open ? 'none' : 'block';
+    });
+
+    function buildNativeSet(key) {
+      npKey = String(key);
+      if (demoNativeAd) demoNativeAd.destroy();
+      demoPop.innerHTML = '';
+      demoPop.style.display = 'none';
+      demoBtn.setAttribute('aria-expanded', 'false');
+      NP_SETS[key].forEach(function (it, i) {
+        var v = it[0], t = it[1];
+        var r = document.createElement('button');
+        r.type = 'button'; r.setAttribute('role', 'radio'); r.setAttribute('value', v);
+        var isCur = (i === Math.min(NP_SETS[key].length - 1, 3)); // default 第 4 项为高
+        r.setAttribute('aria-checked', isCur ? 'true' : 'false');
+        r.textContent = t;
+        r.addEventListener('click', function () {
+          demoPop.querySelectorAll('[role="radio"]').forEach(function (x) { x.setAttribute('aria-checked', 'false'); });
+          r.setAttribute('aria-checked', 'true');
+          demoBtn.textContent = '思考强度：' + t;
+          readDemoChecked();
+        });
+        demoPop.appendChild(r);
+      });
+      demoBtn.textContent = '思考强度：' + (NP_SETS[key][Math.min(NP_SETS[key].length - 1, 3)] || NP_SETS[key][0])[1];
+
+      demoNativeAd = window.GuFengAdapter.attach({
+        trigger: demoBtn,
+        triggerTitle: '神思',
+        position: 'above',
+        popoverItemSelector: '#demo-native-pop button[role="radio"]',
+        onChange: function (val, info) {
+          setTimeout(function () {
+            readDemoChecked();
+            document.getElementById('native-log').textContent += '　← 我们「' + info.label + '」触发';
+          }, 320);
+        }
+      });
+      document.querySelectorAll('[data-np]').forEach(function (b) { b.classList.toggle('sel', b.dataset.np === npKey); });
+      setTimeout(readDemoChecked, 600);
+    }
+    document.querySelectorAll('[data-np]').forEach(function (btn) {
+      btn.addEventListener('click', function () { buildNativeSet(Number(btn.dataset.np)); });
+    });
+    document.getElementById('open-native-demo').addEventListener('click', function () {
+      demoNativeAd.open();
+    });
+    buildNativeSet(5);
+
+    // ---------------- 3) 微型宇宙（保留原逻辑） ----------------
     function tapAtLevel(trackEl, level) {
       var r = trackEl.getBoundingClientRect();
-      // 两个组件的档位 0..3 对应轨道内边距中心附近，这里用四等分视觉中心点即可命中对应档位
-      var ratio = level / 3;
-      var x;
+      var ratio = level / 3, x;
       if (trackEl.classList.contains('gs-zone')) {
-        // gs 轨道手柄中心范围：22px ~ (width - 22px)
         var w = trackEl.querySelector('.gs-track').getBoundingClientRect().width;
         var left = trackEl.querySelector('.gs-track').getBoundingClientRect().left;
         x = left + 22 + (w - 44) * ratio;
       } else {
-        // jg 轨道 PAD = 16px
         x = r.left + 16 + (r.width - 32) * ratio;
       }
       var y = r.top + r.height * 0.4;
@@ -153,33 +337,6 @@
       trackEl.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 99, button: 0, clientX: x, clientY: y }));
     }
 
-    // 1) 展卷山岚
-    var guActive = true;
-    var guCtrl = window.FXSliders.GuFeng.mount({
-      container: '#gu-container',
-      initialLevel: 0,
-      onChange: function (level) {
-        document.getElementById('gu-log').textContent = 'onChange(level) = ' + level + '  →  reasoning_effort = "' + EFFORT[level] + '"';
-      }
-    });
-    guCtrl.setActive(true);
-    document.querySelectorAll('[data-g]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        tapAtLevel(document.querySelector('#gu-container .gs-zone'), Number(btn.dataset.g));
-      });
-    });
-    // 第 5 档「极」不走滑轨：直接点组件顶部的小折扇（等同用户手点）
-    document.getElementById('gu-ultra-btn').addEventListener('click', function () {
-      var fan = document.querySelector('#gu-container .gs-ultra');
-      if (fan) fan.click();
-    });
-    document.getElementById('gu-toggle-active').addEventListener('click', function () {
-      guActive = !guActive;
-      guCtrl.setActive(guActive);
-      this.textContent = guActive ? '暂停动画' : '恢复动画';
-    });
-
-    // 2) 微型宇宙
     var muActive = true;
     var muCtrl = window.FXSliders.Universe.mount({
       container: '#mu-container',
@@ -207,7 +364,6 @@
       this.textContent = muActive ? '暂停动画' : '恢复动画';
     });
 
-    // 3) 弹窗内嵌生命周期演示
     var modalCtrl = null;
     var modalMask = document.getElementById('modal-mask');
     document.getElementById('open-modal-btn').addEventListener('click', function () {
@@ -222,7 +378,6 @@
           document.getElementById('modal-log').textContent = '弹窗内 onChange: ' + l + ' (' + name + ')';
         }
       });
-      // 等弹窗显示后再启动动画
       requestAnimationFrame(function () { if (modalCtrl) modalCtrl.setActive(true); });
       document.getElementById('modal-log').textContent = '弹窗已打开：已调用 setActive(true)';
     });

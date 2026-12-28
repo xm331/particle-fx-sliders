@@ -1,66 +1,55 @@
 /**
+ * 展卷山岚 · 金莲极境 v15 —— 古风思考强度滑杆（通用零依赖组件）
  * ============================================================================
- * 古风 · 展卷山岚 · 金莲极境 —— 五档滑杆（通用嵌入版 v13.0.0）
- * 视觉/材质/WebGL 山水/金莲爆炸特效 1:1 保留；本文件只做通用化外壳封装。
- * 依赖：零依赖、零框架、零 CDN。单文件即可嵌入任何网页 / H5 / Electron / WebView2 /
- *       浏览器插件 / React / Vue / 任何支持 HTML+JS 的宿主软件。
- * ----------------------------------------------------------------------------
- * 【档位说明：五档 0~4】
- *   0 = 关（止水无波）  1 = 低（微岚初起）  2 = 中（流云出岫）  3 = 高（气象万千）
- *   4 = 极（千里江山）—— 第五档不走滑轨，点卡片顶部的小折扇切换：
- *                        进「极」时长卷尽展、靛青夜空 + 金碧山河 + 星河灯火；再点一次回到「高」。
- *   滑轨本身仍是 4 个物理槽位（关/低/中/高），键盘 ← → 只在 0~3 之间走。
+ * 零框架、零 CDN、单文件嵌入：普通网页 / 网站 / AI 中转站 / Electron / WebView2 / React / Vue 皆可。
  *
- * 【一、最快上手（普通网页直接抄）】
- *   1. 把本文件复制到你的项目目录（例如 js/gufeng-jinlian.js）。
- *   2. 放一个容器（建议宽度 >= 280px；卡片自身 max-width:320px 自动居中）：
- *        <div id="slider-box"></div>
- *   3. 引入并挂载：
- *        <script src="./js/gufeng-jinlian.js"></script>
- *        <script>
- *          // 全局命名空间 window.FXSliders.GuFeng（同时兼容旧名 window.GuFengEffortSlider）
- *          const ctrl = window.FXSliders.GuFeng.mount({
- *            container: document.getElementById('slider-box'), // 也可直接传选择器字符串 '#slider-box'
- *            initialLevel: 0,          // 初始档位：0=关 1=低 2=中 3=高 4=极
- *            onChange: (level) => {    // 用户拖动/键盘/点折扇改档时回调，level 为 0 / 1 / 2 / 3 / 4
- *              console.log('当前档位:', level);
- *              // 在这里把 level 映射成你自己的参数，例如 ['none','low','medium','high','xhigh'][level]
- *            }
- *          });
- *          ctrl.setActive(true);  // ★关键★ 常驻在页面里请调 true 开启动画；默认挂载后是静止状态
- *        </script>
+ * 【视觉与交互（沿用 Claude 展卷审美 + 立体金莲）】
+ *   - 左上大金字实时显示当前档位名（关/低/中/高/极），下方小字「思考强度」，右侧对应古诗，无印章。
+ *   - 拉到轨道最右一格（或 2/3/4 档模型拉到最后一格）：画卷顺滑铺开铺满、拉杆隐去，山水慢速流动。
+ *   - 5 档及以上模型顶上有折扇「极」：点开瞬间金莲怒放并花瓣炸飞，一青一红两条丝带绕莲一圈飞走，
+ *     随后留下极境山水全展、靛青夜空星河快速流动。再点折扇退回第 4 格「高」。
  *
- * 【二、放在弹窗 / 抽屉 / 浮层里（重要：为了省电省显卡）】
- *   - 弹窗打开并可见后：先显示弹窗 DOM，再调 ctrl.setActive(true)。
- *     （若弹窗有打开缩放动画，也可顺便立刻调 ctrl.setActive(true)，组件内部用比例定位不受缩放影响）
- *   - 弹窗关闭 / 隐藏时：调 ctrl.setActive(false)。这会彻底停掉 requestAnimationFrame 与粒子循环。
- *   - 组件彻底不用时：调 ctrl.destroy()，自动解绑事件、断开 ResizeObserver、释放 WebGL context、移除 DOM。
+ * 【固定档位名规则（只按位置对号，不认原生名字）】
+ *   labels 传 2 个 → 轨道 ['低','高']（建议上层传 ['低','高']）
+ *   labels 传 3 个 → 轨道 ['低','中','高']
+ *   labels 传 4 个 → 轨道 ['关','低','中','高']
+ *   labels 传 5 个 → 轨道 ['关','低','中','高'] + 折扇第 5 档 '极'
+ *   若模型有 6/7 个原生档，请配合同仓库 sliders/gufeng-adapter.js 自动抽中间代表档（首尾必留）。
  *
- * 【三、挂载参数 mount(options) 完整说明】
- *   options.container   : HTMLElement 或 CSS 选择器字符串（必填，必须已存在于 DOM 中）
- *   options.initialLevel: 0|1|2|3|4（可选，默认 0；填 4 = 初始即「极」，长卷直接展开）
- *   options.onChange    : function(level)（可选，仅在用户交互改变档位时触发；setLevel 不会触发它，避免死循环）
- *   options.title       : string（可选，左上角书法标题，默认 '神思'）
- *   options.subtitle    : string（可选，标题下小字，默认 '思考强度'）
- *   options.labels      : [string,string,string,string,string]（可选，五档文字，默认 ['关','低','中','高','极']；
- *                          前 4 个显示为轨道下方刻度与红印章字，第 5 个「极」用于顶部折扇按钮与印章字）
- *   options.poems       : [string,string,string,string,string]（可选，五档右侧题诗，默认
- *                          ['止水无波','微岚初起','流云出岫','气象万千','千里江山']）
+ * 【30 秒接入（纯内嵌到任意网页）】
+ *   <div id="box" style="width:100%;max-width:360px"></div>
+ *   <script src="./sliders/gufeng-jinlian.js"></script>
+ *   <script>
+ *     var NATIVE = ['none', 'low', 'medium', 'high', 'max']; // 你的模型真实参数值
+ *     var ctrl = window.FXSliders.GuFeng.mount({
+ *       container: '#box',
+ *       initialLevel: 1,
+ *       labels: ['关', '低', '中', '高', '极'],
+ *       poems:  ['止水无波', '微岚初起', '流云出岫', '气象万千', '千里江山'],
+ *       onChange: function (idx) {
+ *         console.log('选中位置', idx, '对应原生参数值 =', NATIVE[idx]);
+ *       }
+ *     });
+ *     ctrl.setActive(true); // 常驻页面开启流动动画；弹窗关闭时调 setActive(false) 省电
+ *   </script>
  *
- * 【四、返回值 ctrl 方法】
- *   ctrl.setLevel(level)  : 只改档位视觉（程序外部同步状态用），绝不触发 onChange。
- *   ctrl.getLevel()       : 返回当前档位 0..4（4 = 极）。
- *   ctrl.setActive(bool)  : true=开启动画循环并画实时帧；false=停动画并定格当前档位静态画面。
- *   ctrl.destroy()        : 销毁实例并清理全部资源（可重复调用不报错）。
- *   ctrl.el               : 组件根 DOM 节点（方便宿主调整外层 margin 等排版）。
+ * mount(options) 参数：
+ *   container    : HTMLElement 或 CSS 选择器（必填）
+ *   initialLevel : number（可选，默认 0）
+ *   labels       : string[]（可选，2~5 个）
+ *   poems        : string[]（可选，不传则用「止水无波/微岚初起/流云出岫/气象万千/千里江山」按名配）
+ *   seals        : string[]（可选，兼容旧参；v15 无印章展示）
+ *   subtitle     : string（可选，默认 '思考强度'）
+ *   onChange     : function(posIndex) —— 仅在用户真实点击/拖动/键盘/点折扇时回调，posIndex 为 0 起位置下标
  *
- * 【五、React / Vue / Electron 提示】
- *   - React: 用 useRef 拿容器 div，useEffect 里 mount，返回清理函数里 ctrl.destroy()；StrictMode 双挂载安全。
- *   - 组件不会自动往 body 插任何东西，完全挂载在你指定的 container 内；样式统一注入一次 #gs-effort-style，
- *     最后一个实例 destroy 后自动移除。支持同页面同时挂多个实例。
- *   - 设备不支持 WebGL 或显卡上下文丢失时，自动退化为静态渐变条，不会白屏报错；上下文恢复后自动重建。
- *   - 内嵌子集化的马善政毛笔楷书字体（Ma Shan Zheng，SIL OFL 1.1，仅本组件用到的汉字），断网也保持行楷金标。
- * ============================================================================
+ * 返回 ctrl：
+ *   setLabels(labels, poems, seals)  切换模型时更新档位（幂等友好）
+ *   setLevel(level)                  程序同步档位（不触发 onChange）
+ *   getLevel()                       获取当前位置下标
+ *   setActive(boolean)               开启/暂停帧动画（弹窗隐藏时务必传 false）
+ *   destroy()                        彻底销毁 DOM、WebGL 上下文、事件与帧循环
+ *
+ * 导出方式：window.FXSliders.GuFeng.mount / window.GuFengEffortSlider.mount / CommonJS require('./gufeng-jinlian.js')
  */
 (function () {
   'use strict';
@@ -68,6 +57,9 @@
   var STYLE_ID = 'gs-effort-style';
   var NAMES = ['关', '低', '中', '高', '极'];
   var POEMS = ['止水无波', '微岚初起', '流云出岫', '气象万千', '千里江山'];
+  var SEALS = ['关', '低', '中', '高', '极'];
+  var MAXL = 4; // 当前模型最高档索引，由 setLabels 按真实档数更新
+  var TRACK_MAX = 3; // 滑杆轨道最高格（5 档模型时轨道 0~3，极档走折扇）
   var R = 22; // 滑块中心到轨道两端的距离
   var instances = 0;
 
@@ -84,7 +76,7 @@
     '.gs-card::after{content:"";position:absolute;inset:4px;border:1px solid rgba(212,178,108,.16);border-radius:12px;pointer-events:none;}',
     '.gs-head{display:flex;justify-content:space-between;align-items:center;padding:0 3px 11px;}',
     '.gs-brand{display:flex;flex-direction:column;align-items:flex-start;}',
-    '.gs-title{font-family:\'gs-brush\',"KaiTi",serif;font-size:21px;line-height:22px;letter-spacing:3px;',
+    '.gs-title{font-family:\'gs-brush\',"KaiTi",serif;font-size:25px;line-height:25px;letter-spacing:2px;min-height:25px;',
     'background:linear-gradient(165deg,#fff5d2 15%,#e6c06c 50%,#a57c34 70%,#f6dea0);-webkit-background-clip:text;background-clip:text;color:transparent;}',
     '.gs-sub{font-style:normal;font-size:11px;line-height:11px;letter-spacing:3px;color:rgba(160,202,186,.62);}',
     // 小折扇：平时半掩，悬停舒一点，启用时全开生辉
@@ -102,10 +94,9 @@
     '.gs-fx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:15px;}',
     '.gs-aura{position:absolute;inset:-1px;border-radius:17px;pointer-events:none;opacity:0;',
     'box-shadow:0 0 0 2px rgba(255,226,150,.9),0 0 22px 6px rgba(255,196,90,.75),0 0 48px 14px rgba(120,220,190,.35);}',
-    '.gs-state{display:flex;align-items:center;gap:8px;}',
-    '.gs-poem{font-family:\'gs-brush\',"KaiTi",serif;font-size:13px;letter-spacing:3px;color:#d9d3ae;text-shadow:0 0 8px rgba(226,190,110,.35);}',
-    '.gs-name{font-family:\'gs-brush\',"KaiTi",serif;width:31px;height:31px;line-height:31px;text-align:center;font-size:21px;font-weight:700;border-radius:4px;color:#fbe9c2;'+
-    'background:linear-gradient(150deg,#b24a35,#872c22);box-shadow:inset 0 0 0 1px #872c22,inset 0 0 0 2px rgba(251,226,178,.5);}',
+    '.gs-state{display:flex;align-items:center;justify-content:flex-end;flex:1;min-width:0;padding-left:10px;}',
+    '.gs-poem{font-family:\'gs-brush\',"KaiTi",serif;font-size:16px;line-height:26px;letter-spacing:3px;white-space:nowrap;text-align:right;',
+    'background:linear-gradient(170deg,#fff4cf 10%,#ebc873 55%,#c99b42 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(232,190,95,.32));}',
     '.gs-zone{position:relative;height:89px;cursor:grab;touch-action:none;outline:none;}',
     '.gs-zone.gs-drag{cursor:grabbing;}',
     '.gs-track{position:absolute;left:-9px;right:-9px;top:-5px;height:92px;overflow:hidden;background:#07110f;}',
@@ -137,7 +128,7 @@
     '.gs-cap{left:6px;width:10px;height:6px;',
     'background:radial-gradient(circle at 36% 34%,#fbfff6,#a9d3bf 48%,#3f7d69);}',
     '.gs-zone:focus-visible .gs-collar{box-shadow:0 0 0 1.5px #9fe0cc;}',
-    '.gs-label{position:absolute;bottom:2px;transform:translateX(-50%);padding-bottom:4px;font-family:\'gs-brush\',"KaiTi",serif;font-size:14px;line-height:16px;pointer-events:none;',
+    '.gs-label{position:absolute;bottom:2px;transform:translateX(-50%);padding-bottom:4px;font-family:"Georgia","Times New Roman",serif;font-size:10px;line-height:12px;letter-spacing:.5px;pointer-events:none;',
     'color:rgba(190,214,202,.76);transition:color .25s;}',
     '.gs-label.gs-on{color:#ffe9b0;text-shadow:0 0 10px rgba(255,204,110,.8);}',
     '.gs-label::after{content:"";position:absolute;left:50%;bottom:0;width:0;height:1.5px;transform:translateX(-50%);',
@@ -318,14 +309,11 @@
   }
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-  function toLevel(v) { v = Math.round(Number(v)); return isFinite(v) ? clamp(v, 0, 4) : 0; }
-  function at(i) { return 'calc(' + R + 'px + (100% - ' + R * 2 + 'px) * ' + i / 3 + ')'; }
+  function toLevel(v) { v = Math.round(Number(v)); return isFinite(v) ? clamp(v, 0, MAXL) : 0; }
+  function at(i) { return 'calc(' + R + 'px + (100% - ' + R * 2 + 'px) * ' + i / Math.max(1, TRACK_MAX) + ')'; }
 
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-  function validArr5(v) {
-    return Object.prototype.toString.call(v) === '[object Array]' && v.length === 5;
   }
 
   function mount(opts) {
@@ -333,12 +321,9 @@
     var container = typeof opts.container === 'string' ? document.querySelector(opts.container) : opts.container;
     if (!container || !container.appendChild) throw new Error('FXSliders.GuFeng.mount: 缺少有效的 opts.container（元素或选择器）');
     var onChange = typeof opts.onChange === 'function' ? opts.onChange : function () {};
-    var optNames = validArr5(opts.labels) ? opts.labels.map(String) : NAMES;
-    var optPoems = validArr5(opts.poems) ? opts.poems.map(String) : POEMS;
     var optTitle = opts.title != null ? String(opts.title) : '神思';
     var optSubtitle = opts.subtitle != null ? String(opts.subtitle) : '思考强度';
     var ariaLabel = optSubtitle || '滑杆档位';
-    var ultraLabel = validArr5(opts.labels) ? optNames[4] : '最高思考强度';
 
     if (!document.getElementById(STYLE_ID)) {
       var style = document.createElement('style');
@@ -355,9 +340,9 @@
       return '<svg class="gs-corner" style="' + pos + '" viewBox="0 0 17 17" aria-hidden="true">' +
         '<path d="M1 16V5Q1 1 5 1H16M4 12V4H12V8H8"/></svg>';
     }).join('');
-    root.innerHTML = corners + '<button type="button" class="gs-ultra" aria-pressed="false" aria-label="' + esc(ultraLabel) + '" title="' + esc(ultraLabel) + '">' + fanSVG() + '</button>' +
-      '<div class="gs-head"><span class="gs-brand"><span class="gs-title">' + esc(optTitle) + '</span><em class="gs-sub">' + esc(optSubtitle) + '</em></span>' +
-      '<span class="gs-state"><span class="gs-poem"></span><span class="gs-name"></span></span></div>' +
+    root.innerHTML = corners + '<button type="button" class="gs-ultra" aria-pressed="false" aria-label="最高思考强度" title="最高思考强度">' + fanSVG() + '</button>' +
+      '<div class="gs-head"><span class="gs-brand"><span class="gs-title"></span><em class="gs-sub">' + esc(optSubtitle) + '</em></span>' +
+      '<span class="gs-state"><span class="gs-poem"></span></span></div>' +
       '<div class="gs-zone" role="slider" tabindex="0" aria-label="' + esc(ariaLabel) + '" aria-valuemin="0" aria-valuemax="4">' +
       '<div class="gs-track"><canvas class="gs-canvas"></canvas></div><div class="gs-frame"><div class="gs-inner"></div></div>' +
       '<div class="gs-thumb"><i class="gs-halo"></i>' +
@@ -365,7 +350,7 @@
       '<i class="gs-brocade" style="bottom:3px"></i><i class="gs-shade"></i></i>' +
       '<i class="gs-cap" style="top:0;border-radius:5px 5px 1px 1px"></i><i class="gs-collar" style="top:4px"></i>' +
       '<i class="gs-collar" style="top:57px"></i><i class="gs-cap" style="top:60px;border-radius:1px 1px 5px 5px"></i></div>' +
-      optNames.slice(0, 4).map(function (n, i) { return '<span class="gs-label" style="left:' + at(i) + '">' + esc(n) + '</span>'; }).join('') +
+      NAMES.slice(0, Math.min(NAMES.length, 4)).map(function (n, i) { return '<span class="gs-label" style="left:' + at(i) + '">' + n + '</span>'; }).join('') +
       '</div><canvas class="gs-fx"></canvas><div class="gs-aura"></div>';
     container.appendChild(root);
 
@@ -373,14 +358,14 @@
     var zone = $('.gs-zone'), track = $('.gs-track'), canvas = $('.gs-canvas');
     var auraEl = null, frameEl = $('.gs-frame'), ultraBtn = $('.gs-ultra');
     var thumb = $('.gs-thumb'), halo = $('.gs-halo'), silk = $('.gs-silk');
-    var nameEl = $('.gs-name'), poemEl = $('.gs-poem');
+    var titleEl = $('.gs-title'), poemEl = $('.gs-poem');
     var labels = root.querySelectorAll('.gs-label');
 
     var gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
     var program = null, buffer = null, uni = {}, fallback = null;
 
     var level = toLevel(opts.initialLevel);
-    var pos = Math.min(level, 3), vel = 0, target = pos;
+    var pos = Math.min(level, TRACK_MAX), vel = 0, target = pos;
     var dragging = false, pointerId = null;
     var active = false, destroyed = false, raf = 0, last = 0;
     var time = 7, flow = 3, drift = 0, swirl = 0, burst = 1, lastX = null;
@@ -498,91 +483,231 @@
       g.globalAlpha = 1;
     }
 
-    // 流光绫：沿样条盘旋一周的金青飘带，宽窄起伏像绸缎在翻面
+    // 双色流光鞭：一青一红从炸点激射绕满一圈（约1s），立刻加速甩飞出画，不拖泥带水
     function ribbonPoint(u, lane) {
-      var w = fxW, h = fxH, o = lane * 9;
-      var P = [[boomX, boomY], [w * 0.84, 26 + o], [w * 0.55, 34 - o], [w * 0.24, 22 + o], [w * 0.07, h * 0.48],
-        [w * 0.24, h - 22 - o], [w * 0.55, h - 36 + o], [w * 0.84, h - 20 - o], [w + 24, h * 0.42 + o], [w * 0.8, -30], [w * 0.6, -60]];
-      var n = P.length - 1, i = clamp(Math.floor(u), 0, n - 1), f = clamp(u - i, 0, 1);
-      var a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)];
-      return [0, 1].map(function (k) {
-        return 0.5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f +
-          (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f * f * f);
-      });
+      var theta = lane * Math.PI + u * Math.PI * 2.0 - Math.PI * 0.5 + (lane ? 0.28 : -0.28);
+      var openK = clamp(u / 0.34, 0, 1);
+      openK = 1 - Math.pow(1 - openK, 3);
+      var rBase = 0.06 + 0.94 * openK;
+      var extra = u > 1 ? (u - 1) : 0;
+      var ex = 1 + extra * 1.85;
+      var x = boomX + Math.cos(theta + extra * 1.2) * fxW * 0.45 * rBase * ex;
+      var y = boomY + 4 + Math.sin(theta + extra * 1.2) * fxH * 0.35 * rBase * ex - extra * extra * 120 - extra * 30;
+      return [x, y];
     }
 
+    var glowRed = makeGlow('255,88,72');
     function drawRibbons() {
-      var tints = ['255,206,104', '132,230,204', '255,240,200'];
-      for (var lane = -1; lane <= 1; lane++) {
-        var head = (boom - 0.1 - (lane + 1) * 0.09) * 6.4;
-        if (head <= 0 || head > 14) continue;
-        var rgb = tints[lane + 1], left = [], right = [], mid = [];
-        for (var i = 0; i <= 60; i++) {
-          var u = head - i * 0.055;
-          if (u < 0) break;
-          var p = ribbonPoint(u, lane), q = ribbonPoint(u + 0.04, lane);
-          var a = Math.atan2(q[1] - p[1], q[0] - p[0]), nx = -Math.sin(a), ny = Math.cos(a);
-          var wave = Math.sin(i * 0.2 - boom * 9 + lane * 2) * 4 * Math.min(1, i / 12);
-          var wd = (0.6 + 5.2 * Math.abs(Math.sin(i * 0.11 - boom * 5 + lane))) * (1 - i / 62) * Math.min(1, 0.2 + i / 8);
-          var cx = p[0] + nx * wave, cy = p[1] + ny * wave;
-          mid.push([cx, cy]);
-          left.push([cx + nx * wd, cy + ny * wd]);
-          right.push([cx - nx * wd, cy - ny * wd]);
+      var cfg = [
+        { rgb: '118,245,210', hi: '236,255,250', glow: glowJade },
+        { rgb: '255,98,84', hi: '255,238,220', glow: glowRed }
+      ];
+      for (var lane = 0; lane < 2; lane++) {
+        var head = (boom - 0.04) * 1.06; // u=1 约 0.99s 绕满一圈
+        var span = 0.56;                 // 短促有力的流光鞭影
+        if (head <= 0.005) continue;
+        var left = [], right = [], mid = [], u, p, q, a, nx, ny, wd, i;
+        for (i = 0; i <= 72; i++) {
+          u = head - i * (span / 72);
+          if (u < 0.001) break;
+          p = ribbonPoint(u, lane);
+          q = ribbonPoint(u + 0.012, lane);
+          a = Math.atan2(q[1] - p[1], q[0] - p[0]);
+          nx = -Math.sin(a); ny = Math.cos(a);
+          var lifeK = clamp(1 - (head - u) / span, 0, 1);
+          var wave = Math.sin(u * 9.5 - boom * 9 + lane * 2);
+          wd = (0.5 + 3.1 * Math.pow(0.5 + 0.5 * wave, 1.3)) * Math.pow(lifeK, 0.55) * clamp(u / 0.05, 0, 1);
+          left.push([p[0] + nx * wd, p[1] + ny * wd]);
+          right.push([p[0] - nx * wd, p[1] - ny * wd]);
+          mid.push([p[0], p[1], lifeK]);
         }
-        if (mid.length < 3) continue;
-        var tail = mid[mid.length - 1], front = mid[0];
-        var gr = g.createLinearGradient(front[0], front[1], tail[0] + 0.1, tail[1] + 0.1);
-        gr.addColorStop(0, 'rgba(' + rgb + ',.85)');
-        gr.addColorStop(0.55, 'rgba(' + rgb + ',.42)');
-        gr.addColorStop(1, 'rgba(' + rgb + ',0)');
-        g.fillStyle = gr;
+        if (mid.length < 4) continue;
+        var c = cfg[lane];
+        var fadeOut = clamp(1 - (head - 1.18) / 0.55, 0, 1); // head=1.73 (约1.68s) 彻底干净消失
+
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        g.strokeStyle = 'rgba(' + c.rgb + ',' + (0.16 * fadeOut) + ')';
+        g.lineWidth = 11;
         g.beginPath();
-        left.concat(right.reverse()).forEach(function (pt, k) { g[k ? 'lineTo' : 'moveTo'](pt[0], pt[1]); });
-        g.closePath();
-        g.fill();
-        g.strokeStyle = gr;
-        g.lineWidth = 0.7;
-        [left, mid].forEach(function (line) {
+        mid.forEach(function (pt, k) { g[k ? 'lineTo' : 'moveTo'](pt[0], pt[1]); });
+        g.stroke();
+
+        g.globalCompositeOperation = 'source-over';
+        var step = 3;
+        for (var s = 0; s < mid.length - 1; s += step) {
+          var e = Math.min(mid.length - 1, s + step);
+          var lk = mid[Math.min(e, mid.length - 1)][2];
+          var al = 0.92 * Math.pow(lk, 0.65) * fadeOut;
+          if (al <= 0.012) continue;
+          g.fillStyle = 'rgba(' + c.rgb + ',' + al + ')';
           g.beginPath();
-          line.forEach(function (pt, k) { g[k ? 'lineTo' : 'moveTo'](pt[0], pt[1]); });
+          for (var k = s; k <= e; k++) g[k === s ? 'moveTo' : 'lineTo'](left[k][0], left[k][1]);
+          for (var k2 = e; k2 >= s; k2--) g.lineTo(right[k2][0], right[k2][1]);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = 'rgba(' + c.hi + ',' + (0.80 * lk * fadeOut) + ')';
+          g.lineWidth = 1.1;
+          g.beginPath();
+          for (var k3 = s; k3 <= e; k3++) g[k3 === s ? 'moveTo' : 'lineTo'](mid[k3][0], mid[k3][1]);
           g.stroke();
-        });
-        g.drawImage(glowGold, front[0] - 8, front[1] - 8, 16, 16);
+        }
+        g.restore();
+        g.drawImage(c.glow, mid[0][0] - 9, mid[0][1] - 9, 18, 18);
       }
     }
 
-    // 金莲：画卷中央层层绽开，再化作光散去
-    function drawLotus() {
-      var t = boom - 0.1;
-      if (t <= 0 || t > 1.7) return;
-      var fade = Math.min(1, t * 6) * clamp((1.7 - t) / 0.9, 0, 1);
+    // 金莲 v15 爆裂版：0.14s 瞬爆怒放（暴力过冲+金光峰值）→ 0.34s 花瓣整体解体向外炸飞成金瓣雨 → ~1.05s 全部散尽
+    var LOTUS_RINGS = [
+      { n: 9, r0: 10, L: 62, W: 17.0, e0: 2, e1: 18, delay: 0.000, tone: 0 },
+      { n: 9, r0: 7, L: 53, W: 15.5, e0: 12, e1: 31, delay: 0.018, tone: 1 },
+      { n: 7, r0: 4, L: 41, W: 13.0, e0: 24, e1: 48, delay: 0.034, tone: 2 }
+    ];
+    var CAM_S = Math.sin(0.62), CAM_C = Math.cos(0.62);
+
+    function lotusEase(x) { x = clamp(x, 0, 1); var c = 2.15; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
+
+    function drawLotusPetal(r0, len, wid, elev, yaw, cup, tone, alpha) {
+      var ce = Math.cos(elev), se = Math.sin(elev), cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+      var leftPts = [], rightPts = [], vein = [], centerBase = null, centerTip = null, i, t;
+      function toScreen(u, vside) {
+        var wHere = wid * Math.sin(Math.PI * Math.pow(u, 0.70));
+        var curlUp = cup * vside * vside * wid * Math.sin(Math.PI * u);
+        var outward = r0 + u * len * ce, up = u * len * se + curlUp, sideOff = vside * wHere;
+        var x = outward * cyaw + sideOff * (-syaw);
+        var y = up;
+        var z = outward * syaw + sideOff * cyaw;
+        return [x, -(y * CAM_C - z * CAM_S)];
+      }
+      for (i = 0; i <= 16; i++) {
+        t = i / 16;
+        leftPts.push(toScreen(t, -1));
+        rightPts.unshift(toScreen(t, 1));
+        vein.push(toScreen(t, 0));
+        if (i === 0) centerBase = toScreen(0.04, 0);
+        if (i === 16) centerTip = toScreen(0.98, 0);
+      }
+      var gr = g.createLinearGradient(centerBase[0], centerBase[1], centerTip[0], centerTip[1]);
+      if (tone === 0) {
+        gr.addColorStop(0, 'rgba(176,98,28,' + (0.94 * alpha) + ')');
+        gr.addColorStop(0.32, 'rgba(238,170,58,' + (0.94 * alpha) + ')');
+        gr.addColorStop(0.78, 'rgba(255,222,124,' + (0.95 * alpha) + ')');
+        gr.addColorStop(1, 'rgba(255,248,216,' + (0.97 * alpha) + ')');
+      } else if (tone === 1) {
+        gr.addColorStop(0, 'rgba(194,118,32,' + (0.95 * alpha) + ')');
+        gr.addColorStop(0.34, 'rgba(248,192,74,' + (0.95 * alpha) + ')');
+        gr.addColorStop(0.80, 'rgba(255,230,148,' + (0.95 * alpha) + ')');
+        gr.addColorStop(1, 'rgba(255,251,228,' + (0.98 * alpha) + ')');
+      } else {
+        gr.addColorStop(0, 'rgba(210,138,42,' + (0.96 * alpha) + ')');
+        gr.addColorStop(0.38, 'rgba(255,212,108,' + (0.96 * alpha) + ')');
+        gr.addColorStop(0.82, 'rgba(255,240,188,' + (0.96 * alpha) + ')');
+        gr.addColorStop(1, 'rgba(255,253,238,' + (0.98 * alpha) + ')');
+      }
+      g.beginPath();
+      leftPts.forEach(function (pt, k) { g[k ? 'lineTo' : 'moveTo'](pt[0], pt[1]); });
+      rightPts.forEach(function (pt) { g.lineTo(pt[0], pt[1]); });
+      g.closePath();
+      g.fillStyle = gr;
+      g.fill();
+      g.strokeStyle = 'rgba(255,244,200,' + (0.60 * alpha) + ')';
+      g.lineWidth = 0.85;
+      g.stroke();
+      g.beginPath();
+      g.moveTo(vein[2][0], vein[2][1]);
+      for (i = 3; i < vein.length - 2; i++) g.lineTo(vein[i][0], vein[i][1]);
+      g.strokeStyle = 'rgba(255,250,224,' + (0.30 * alpha) + ')';
+      g.lineWidth = 0.65;
+      g.stroke();
+    }
+
+    function drawStamens(cx, cy, sc, alpha, rot) {
+      function P(x, y, z) { return [cx + x * sc, cy - (y * CAM_C - z * CAM_S) * sc]; }
       g.save();
-      g.translate(boomX, boomY + 4);
-      g.scale(1, 0.78);
-      [[14, 70, 0, 0], [10, 50, 0.08, 1], [8, 31, 0.16, 0]].forEach(function (layer, n) {
-        var k = clamp((t - layer[2]) / 0.55, 0, 1);
-        if (!k) return;
-        var open = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2); // 略微过冲的绽放
-        var len = layer[1] * open, wid = len * 0.2;
-        var rgb = layer[3] ? '140,232,208' : '255,208,112';
-        var gr = g.createRadialGradient(0, 0, len * 0.15, 0, 0, Math.max(1, len));
-        gr.addColorStop(0, 'rgba(' + rgb + ',0)');
-        gr.addColorStop(1, 'rgba(' + rgb + ',' + 0.42 * fade + ')');
-        g.fillStyle = gr;
-        g.strokeStyle = 'rgba(255,238,190,' + 0.75 * fade + ')';
-        g.lineWidth = 0.8;
-        for (var i = 0; i < layer[0]; i++) {
-          g.save();
-          g.rotate(i * Math.PI * 2 / layer[0] + n * 0.22 + t * (n % 2 ? -0.25 : 0.25));
-          g.beginPath();
-          g.moveTo(0, 0);
-          g.bezierCurveTo(len * 0.3, -wid * 1.5, len * 0.75, -wid, len, 0);
-          g.bezierCurveTo(len * 0.75, wid, len * 0.3, wid * 1.5, 0, 0);
-          g.fill();
-          g.stroke();
-          g.restore();
+      var pc = P(0, 3.5, 0), prx = 8.5 * sc, pry = 5.2 * sc;
+      g.fillStyle = 'rgba(255,236,160,' + (0.96 * alpha) + ')';
+      g.beginPath(); g.ellipse(pc[0], pc[1], prx, pry, 0, 0, Math.PI * 2); g.fill();
+      for (var i = 0; i < 28; i++) {
+        var a = i * Math.PI * 2 / 28 + rot * 0.5;
+        var r1 = 10, r2 = 15 + (i % 3) * 2, y0 = 3.2, y1 = 9.5 + (i % 4) * 1.4;
+        var s0 = P(Math.cos(a) * r1, y0, Math.sin(a) * r1);
+        var s1 = P(Math.cos(a) * r2, y1, Math.sin(a) * r2);
+        g.strokeStyle = 'rgba(255,226,132,' + (0.85 * alpha) + ')';
+        g.lineWidth = 0.85 * sc + 0.3;
+        g.beginPath(); g.moveTo(s0[0], s0[1]); g.lineTo(s1[0], s1[1]); g.stroke();
+        g.fillStyle = 'rgba(255,252,226,' + alpha + ')';
+        g.beginPath(); g.arc(s1[0], s1[1], (1.15 + (i % 2) * 0.4) * sc + 0.3, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+    }
+
+    function drawLotus() {
+      if (boom < 0) return;
+      var t = boom - 0.03;
+      if (t <= 0 || t > 1.12) return; // 整体最多 1.1s 内彻底散尽，绝不拖沓
+      var popIn = lotusEase(t / 0.14); // 0.14 秒瞬爆撑开！
+      var burstK = clamp((t - 0.33) / 0.76, 0, 1); // 0.33s 起花瓣解体炸飞
+      var bodyAlpha = clamp(t / 0.03, 0, 1) * clamp(1 - burstK * 1.45, 0, 1);
+      var cx = boomX, cy = boomY + 4;
+      var sc = popIn * (1 + burstK * 0.16);
+      var rot = 0.35 + t * 1.4;
+
+      g.save();
+      // 炸开中心金光冲击晕（只在前 0.35s 暴亮后急收）
+      var flashK = clamp(1 - t / 0.42, 0, 1);
+      g.globalCompositeOperation = 'lighter';
+      var haloSz = (250 * popIn + burstK * 80);
+      g.globalAlpha = (0.28 + 0.48 * flashK) * (bodyAlpha || 0.2 * flashK) * clamp(t / 0.04, 0, 1);
+      g.drawImage(glowGold, cx - haloSz / 2, cy - haloSz / 2, haloSz, haloSz);
+      g.globalAlpha = 1;
+      if (flashK > 0.01) { // 炸裂冲击金环 + 青红双细环
+        var rk = clamp(t / 0.38, 0, 1), rad = (20 + (1 - Math.pow(1 - rk, 3)) * 210);
+        g.strokeStyle = 'rgba(255,228,146,' + ((1 - rk) * 0.85) + ')';
+        g.lineWidth = (1 - rk) * 5 + 0.8;
+        g.beginPath(); g.ellipse(cx, cy, rad, rad * 0.56, 0, 0, Math.PI * 2); g.stroke();
+      }
+
+      var petals = [];
+      for (var ri = 0; ri < LOTUS_RINGS.length; ri++) {
+        var ring = LOTUS_RINGS[ri];
+        var ro = lotusEase((t - ring.delay) / 0.13);
+        var openK = clamp(ro, 0, 1.30);
+        var elevDeg = ring.e0 + (ring.e1 - ring.e0) * openK;
+        for (var pi = 0; pi < ring.n; pi++) {
+          var yaw = pi * Math.PI * 2 / ring.n + (ri % 2) * (Math.PI / ring.n) + rot * (ri === 1 ? -1 : 1);
+          var elev = elevDeg * Math.PI / 180;
+          var yy = ring.r0 * Math.sin(elev) + ring.L * 0.45 * Math.sin(elev);
+          var zz = (ring.r0 + ring.L * 0.45) * Math.cos(elev) * Math.sin(yaw);
+          var depth = yy * CAM_S + zz * CAM_C;
+          petals.push({ depth: depth, ring: ring, elev: elev, yaw: yaw, ro: ro, idx: pi, ri: ri });
         }
-      });
+      }
+      petals.sort(function (a, b) { return a.depth - b.depth; });
+      g.globalCompositeOperation = 'source-over';
+      var stamenDrawn = false, stamenDepth = 3.5;
+      for (var k = 0; k < petals.length; k++) {
+        var p = petals[k];
+        if (!stamenDrawn && p.depth > stamenDepth) {
+          if (bodyAlpha > 0.02) drawStamens(cx, cy - 3 * sc, sc, bodyAlpha, rot);
+          stamenDrawn = true;
+        }
+        var len = p.ring.L * (0.55 + 0.45 * clamp(p.ro, 0, 1.15)) * sc * (1 - burstK * 0.38);
+        var wid = p.ring.W * (0.62 + 0.38 * clamp(p.ro, 0, 1.15)) * sc * (1 - burstK * 0.30);
+        // 花瓣向外飞散位移：沿屏幕径向加速甩开 + 轻微上飘
+        var dirX = Math.cos(p.yaw), dirY = -Math.sin(p.yaw) * CAM_S - 0.28;
+        var flyD = Math.pow(burstK, 1.45) * (135 + p.ri * 18 + (p.idx % 3) * 22);
+        var ox = dirX * flyD * 1.25, oy = dirY * flyD;
+        var pAlpha = bodyAlpha;
+        if (burstK > 0) pAlpha = clamp(1 - Math.pow(burstK, 1.25), 0, 1) * clamp(t / 0.03, 0, 1);
+        if (pAlpha <= 0.015) continue;
+        g.save();
+        g.translate(cx + ox, cy + oy);
+        if (burstK > 0) g.rotate((p.idx % 2 ? 1 : -1) * burstK * 1.35);
+        drawLotusPetal(p.ring.r0 * sc * (1 - burstK * 0.7), len, wid, p.elev - burstK * 0.35, p.yaw, 0.38, p.ring.tone, pAlpha);
+        g.restore();
+      }
+      if (!stamenDrawn && bodyAlpha > 0.02) drawStamens(cx, cy - 3 * sc, sc, bodyAlpha, rot);
       g.restore();
     }
 
@@ -630,7 +755,7 @@
       var cx = ox + x, fast = Math.abs(speed);
       if (boom >= 0) {
         boom += dt;
-        if (boom > 2.6) boom = -1;
+        if (boom > 2.1) boom = -1;
       }
       moteAcc += dt * (0.6 + e * e * 13);
       while (moteAcc >= 1) { // 自画卷上方升起的流萤
@@ -657,7 +782,7 @@
     }
 
     function celebrate() { // 落档：金箔纷飞
-      var cx = ox + thumbX(Math.min(level, 3));
+      var cx = ox + thumbX(Math.min(level, TRACK_MAX));
       for (var i = 0; i < level * 13 + 6; i++) {
         var a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 85;
         emit(cx, oy + 29, Math.cos(a) * v, Math.sin(a) * v * 0.75 - 38, 0.7 + Math.random() * 0.7,
@@ -699,7 +824,7 @@
         }
       }
 
-      if (boom >= 0) { drawBoomBack(); drawLotus(); }
+      if (boom >= 0) drawBoomBack();
 
       drawAura();
 
@@ -730,6 +855,7 @@
         }
       });
       g.globalAlpha = 1;
+      if (boom >= 0) drawLotus();
       if (boom >= 0) drawRibbons();
       g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
@@ -772,7 +898,7 @@
       track.insertBefore(fallback, canvas.nextSibling);
     }
 
-    function thumbX(v) { return R + (Z - R * 2) * v / 3; }
+    function thumbX(v) { return R + (Z - R * 2) * v / Math.max(1, TRACK_MAX); }
 
     function ease(t) { return t * t * (3 - 2 * t); }
 
@@ -806,13 +932,14 @@
 
     function draw() {
       if (destroyed) return;
-      var x = thumbX(pos), e = clamp(pos / 3, 0, 1);
+      var x = thumbX(pos), e = clamp(pos / Math.max(1, TRACK_MAX), 0, 1);
       var breath = 0.5 + 0.5 * Math.sin(time * (1.4 + e * 1.4));
 
       var shake = 0;
       var k = spread; // 画轴滑出画外、隐去
       thumb.style.transform = 'translate3d(' + (x - 11 + shake + k * 20) + 'px,0,0) scale(' + (dragging ? 1.06 : 1) + ')';
       thumb.style.opacity = (1 - k).toFixed(3);
+      thumb.style.visibility = k > 0.985 ? 'hidden' : 'visible';
       silk.style.backgroundPosition = ((x * 0.9) % 112).toFixed(2) + 'px 0'; // 移动时轴面纹路跟着转
       halo.style.opacity = (0.12 + e * 0.55 + breath * (0.08 + e * 0.25)).toFixed(3);
       halo.style.transform = 'scale(' + (0.86 + e * 0.14 + breath * e * 0.12).toFixed(3) + ')';
@@ -844,29 +971,31 @@
         pos += (target - pos) * (1 - Math.exp(-dt * 26));
         vel = 0;
       } else {
-        vel += ((Math.min(level, 3) - pos) * 210 - vel * 23) * dt;
-        pos = clamp(pos + vel * dt, -0.04, 3.04);
-        if (Math.abs(Math.min(level, 3) - pos) < 0.001 && Math.abs(vel) < 0.01) { pos = Math.min(level, 3); vel = 0; }
+        vel += ((Math.min(level, TRACK_MAX) - pos) * 210 - vel * 23) * dt;
+        pos = clamp(pos + vel * dt, -0.04, TRACK_MAX + 0.04);
+        if (Math.abs(Math.min(level, TRACK_MAX) - pos) < 0.001 && Math.abs(vel) < 0.01) { pos = Math.min(level, TRACK_MAX); vel = 0; }
       }
       var x = thumbX(pos), speed = lastX === null ? 0 : (x - lastX) / dt;
       lastX = x;
       // 手速带动烟：drift 让整股烟被拖着走，swirl 让滑块处打旋，松手后慢慢回稳
       drift += (clamp(speed / 260, -2.2, 2.2) - drift) * Math.min(1, dt * 5);
       swirl += (clamp(speed / 420, -1.1, 1.1) - swirl) * Math.min(1, dt * 4);
-      var e = clamp(pos / 3, 0, 1);
-      time += dt * (0.45 + e * 0.95);
-      flow += dt * (0.07 + e * 0.42 + drift);
+      var e = clamp(pos / Math.max(1, TRACK_MAX), 0, 1);
+      var uf = ultra; // 极境浓度：越高流速越快（高=慢流，极=快流）
+      time += dt * (0.45 + e * 0.95 + uf * 2.4);
+      flow += dt * (0.07 + e * 0.42 + uf * 1.45 + drift);
       if (burst < 1) burst = Math.min(1, burst + dt / 0.75);
       // 过了 2.6 画就随手摊开、画轴随手隐去，没有任何等待
-      var goal = !dragging && level === 4 ? 1 : 0; // 只有折扇能开长卷
+      var goal = !dragging && level >= TRACK_MAX ? 1 : 0; // 拖到最右可拖档就开长卷（5 档模型=高；极仍走折扇）
       if (spread !== goal) {
         spread += (goal - spread) * Math.min(1, dt * (goal ? 7.5 : 14));
         if (Math.abs(goal - spread) < 0.004) spread = goal;
         layoutTrack();
       }
-      if (ultra !== goal) {
-        ultra += (goal - ultra) * Math.min(1, dt * 6);
-        if (Math.abs(goal - ultra) < 0.004) ultra = goal;
+      var uGoal = (level === MAXL && MAXL === 4) ? 1 : 0; // 极境只在五档模型出现
+      if (ultra !== uGoal) {
+        ultra += (uGoal - ultra) * Math.min(1, dt * (uGoal ? 14 : 6));
+        if (Math.abs(uGoal - ultra) < 0.004) ultra = uGoal;
       }
       stepFx(dt, x, speed, e);
     }
@@ -876,7 +1005,7 @@
       if (!active || destroyed) return;
       if (!root.isConnected) { active = false; return; }
       raf = requestAnimationFrame(frame);
-      var busy = dragging || level === 4 || pos !== Math.min(level, 3) || (spread > 0 && spread < 1) || (ultra > 0 && ultra < 1) || burst < 1 || boom >= 0 || Math.abs(drift) > 0.05 || (motes.length > 0 && motes[motes.length - 1].leaf);
+      var busy = dragging || (level === MAXL && MAXL === 4) || pos !== Math.min(level, TRACK_MAX) || (spread > 0 && spread < 1) || (ultra > 0 && ultra < 1) || burst < 1 || boom >= 0 || Math.abs(drift) > 0.05 || (motes.length > 0 && motes[motes.length - 1].leaf);
       if (!busy && now - last < 31) return; // 静置约 30fps，给本地模型留显卡
       var dt = clamp((now - last) / 1000, 0.001, 0.05);
       last = now;
@@ -892,24 +1021,25 @@
     function syncText() {
       var prev = shown;
       shown = dragging ? toLevel(target) : level;
-      if (shown !== prev && active && nameEl.animate) { // 换档时盖一下印、题跋浮现（一次性动画）
-        nameEl.animate([{ transform: 'scale(1.55) rotate(-9deg)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-          { duration: 300, easing: 'cubic-bezier(.2,1.5,.4,1)' });
+      if (shown !== prev && active && titleEl.animate) { // 换档时大金字落笔、题跋浮现（一次性动画）
+        titleEl.animate([{ transform: 'scale(1.32) translateY(-3px)', opacity: 0.35 }, { transform: 'none', opacity: 1 }],
+          { duration: 320, easing: 'cubic-bezier(.2,1.4,.4,1)' });
         poemEl.animate([{ transform: 'translateY(6px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
           { duration: 420, easing: 'ease-out' });
       }
-      nameEl.textContent = optNames[shown];
-      poemEl.textContent = optPoems[shown];
+      titleEl.textContent = NAMES[shown] || '';
+      poemEl.textContent = POEMS[shown];
       for (var i = 0; i < labels.length; i++) labels[i].classList.toggle('gs-on', i === shown);
-      ultraBtn.classList.toggle('gs-on', shown === 4);
-      ultraBtn.setAttribute('aria-pressed', shown === 4);
+      var isUltra = shown === MAXL && MAXL === 4;
+      ultraBtn.classList.toggle('gs-on', isUltra);
+      ultraBtn.setAttribute('aria-pressed', isUltra);
       zone.setAttribute('aria-valuenow', shown);
-      zone.setAttribute('aria-valuetext', optNames[shown]);
+      zone.setAttribute('aria-valuetext', NAMES[shown]);
     }
 
     function still() { // 静止落位，画一帧
-      pos = Math.min(level, 3); vel = 0; drift = 0; swirl = 0; burst = 1; lastX = null; motes.length = 0; boom = -1;
-      spread = level === 4 ? 1 : 0; ultra = level === 4 ? 1 : 0; resize(); layoutTrack();
+      pos = Math.min(level, TRACK_MAX); vel = 0; drift = 0; swirl = 0; burst = 1; lastX = null; motes.length = 0; boom = -1;
+      spread = level >= TRACK_MAX ? 1 : 0; ultra = (level === MAXL && MAXL === 4) ? 1 : 0; resize(); layoutTrack();
       running.forEach(function (a) { a.cancel(); }); running.length = 0;
       draw();
     }
@@ -917,14 +1047,17 @@
     function commit(next, quiet) {
       level = next;
       syncText();
-      if (active) { burst = 0; if (level === 4 && !quiet) explode(); else { boom = -1; if (!quiet) celebrate(); } } else still();
+      if (level === MAXL && MAXL === 4) { // 进「极」：画卷瞬间完全展开，不留拉杆
+        spread = 1; pos = Math.min(level, TRACK_MAX); layoutTrack();
+      }
+      if (active) { burst = 0; if (level === MAXL && !quiet) explode(); else { boom = -1; if (!quiet) celebrate(); } } else still();
       onChange(level);
     }
 
     function pointerValue(ev) {
       var rect = zone.getBoundingClientRect();
       var frac = rect.width ? (ev.clientX - rect.left) / rect.width : 0; // 不受弹窗缩放动画影响
-      return clamp((frac * Z - R) / (Z - R * 2) * 3, 0, 3);
+      return clamp((frac * Z - R) / (Z - R * 2) * TRACK_MAX, 0, TRACK_MAX);
     }
 
     function endDrag() {
@@ -975,17 +1108,17 @@
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') next = level + 1;
       else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') next = level - 1;
       else if (ev.key === 'Home') next = 0;
-      else if (ev.key === 'End') next = 3;
+      else if (ev.key === 'End') next = MAXL;
       if (next === null) return;
       ev.preventDefault();
-      next = clamp(next, 0, 3); // 第五档只走折扇
+      next = clamp(next, 0, MAXL);
       if (next !== level && !dragging) commit(next);
     }
 
     // 点「极」进第五档，再点一次回到「高」
     function onUltra() {
-      if (destroyed || dragging) return;
-      if (level === 4) commit(3, true); else commit(4);
+      if (destroyed || dragging || MAXL < 4) return;
+      if (level === 4) commit(MAXL - 1, true); else commit(MAXL);
     }
 
     var listeners = [
@@ -1009,13 +1142,59 @@
     syncText();
     resize();
     draw();
+    if (opts.labels && opts.labels.length >= 2 && opts.labels.length <= 5) applyLabels(opts.labels, opts.poems, opts.seals);
+
+    function applyLabels(lab, poems, seals) {
+      if (!lab || lab.length < 2) return;
+      MAXL = lab.length - 1;
+      TRACK_MAX = (MAXL === 4) ? 3 : MAXL;
+      NAMES = lab.slice();
+      SEALS = seals && seals.length === lab.length ? seals.slice() : lab.map(function (s) { return String(s).slice(0, 1); });
+      POEMS = poems && poems.length === lab.length ? poems.slice() : lab.map(function () { return '气象万千'; });
+      var old = zone.querySelectorAll('.gs-label');
+      for (var i = 0; i < old.length; i++) old[i].remove();
+      var count = (MAXL === 4) ? 4 : lab.length;
+      for (var j = 0; j < count; j++) {
+        var sp = document.createElement('span');
+        sp.className = 'gs-label';
+        sp.style.left = at(j);
+        sp.textContent = NAMES[j];
+        zone.appendChild(sp);
+      }
+      labels = root.querySelectorAll('.gs-label');
+      var showFan = MAXL === 4;
+      ultraBtn.style.display = showFan ? '' : 'none';
+      if (showFan) {
+        ultraBtn.setAttribute('title', (SEALS[4] || NAMES[4]) + optSubtitle);
+        ultraBtn.setAttribute('aria-label', (SEALS[4] || NAMES[4]) + optSubtitle);
+      }
+      zone.setAttribute('aria-valuemax', MAXL);
+      level = toLevel(level);
+      pos = clamp(pos, 0, TRACK_MAX);
+      target = clamp(target, 0, TRACK_MAX);
+      if (level > TRACK_MAX) pos = TRACK_MAX;
+      if (!active || !dragging) {
+        pos = Math.min(level, TRACK_MAX);
+        vel = 0;
+        spread = level >= TRACK_MAX ? 1 : 0;
+        ultra = (level === MAXL && MAXL === 4) ? 1 : 0;
+        if (level !== MAXL || MAXL !== 4) boom = -1;
+        layoutTrack();
+      }
+      syncText();
+      resize();
+      draw();
+    }
 
     return {
       el: root,
+      setLabels: function (lab, poems, seals) { applyLabels(lab, poems, seals); },
       getLevel: function () { return level; },
       setLevel: function (v) {
         if (destroyed) return;
-        level = toLevel(v);
+        var nv = toLevel(v);
+        if (nv === level) return;
+        level = nv;
         syncText();
         if (!active) still();
       },

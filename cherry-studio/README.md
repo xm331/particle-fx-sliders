@@ -1,8 +1,9 @@
-# Cherry Studio 古风思考摇杆 · 一键注入包
+# Cherry Studio 古风思考滑杆 · 一键注入包（v15 通用五名版）
 
-把 Cherry Studio 自带的思考强度弹窗换成**古风金莲 WebGL 摇杆**，并且**跟随所选模型真实支持的思考档位自动改字、真实调档**。
+把 Cherry Studio 自带的思考强度弹窗换成**古风展卷金莲滑杆（v15）**，**自动跟随模型档位、按位置对号固定名字、直接触发原生档位选项改真实参数**。
 
-- **安全原理**：通过 Electron 官方调试接口（CDP，`127.0.0.1` 本机回环端口）往**运行中的界面内存**注入 JS。**不修改 Cherry 的 `app.asar` 安装文件、不改聊天数据库、不写注册表**。关掉注入脚本并刷新界面，立刻恢复官方原版。
+- **视觉与特效**：左上大金字实时显示档位名（无「神思」大字、无红色印章），下方「思考强度」，右侧配古诗；拉到第 4 格「高」长卷顺滑展开铺满、拉杆隐去、山水慢流；点顶部折扇进第 5 档「极」——立体金莲瞬间怒放并花瓣炸飞，一青一红两条丝带绕莲一圈飞走，随后极境山水展开、夜空星河快速流动。
+- **安全原理**：通过 Electron 官方调试接口（CDP，`127.0.0.1` 本机回环端口）往**运行中的界面内存**注入 JS。**不修改 `app.asar`、不改聊天数据库、不写注册表**。双击 `stop-restore.cmd` 立刻还原官方原版控件。
 
 ---
 
@@ -10,37 +11,33 @@
 
 前置条件：装好 **Python 3**（安装时勾选 Add to PATH）和 **Cherry Studio 桌面版**。
 
-1. 双击本目录的 **`start-slider.cmd`**（或在命令行运行 `python start.py`）。
+1. 下载本目录全部文件放在同一个文件夹，双击 **`start-slider.cmd`**（或命令行运行 `python start.py`）。
 2. 首次运行会自动安装一个 Python 小依赖 `websocket-client`。
-3. 如果 Cherry 没开调试接口，脚本会**重启一次 Cherry Studio**（聊天数据完全不受影响）并自动注入。
-4. 回到 Cherry 窗口，看输入框附近多出来的**古风胶囊按钮**，点开就是古风金莲摇杆。
+3. 若 Cherry 没开调试接口，脚本会自动重启一次 Cherry（聊天数据与数据库完全不受影响）并自动注入。
+4. 看输入框工具栏上的古风小胶囊（`思 神思 [当前档名]`），点开就是古风滑杆面板。
 
-**还原原版界面**：双击 **`stop-restore.cmd`**。它会停掉后台守护进程，并自动刷新 Cherry 主界面，**2 秒内恢复官方原生控件**，不用关软件、不丢聊天记录。
+**还原官方原版界面**：双击 **`stop-restore.cmd`**。停止后台守护并刷新 Cherry 主界面，官方原生思考控件立即回来。
 
-> 如果不想每次都用脚本开软件：只要先正常双击桌面图标打开 Cherry（滑杆不会出来），等下次想用的时候双击 `start-slider.cmd` 即可。后台守护进程（`daemon.py`）会每 4 秒检查一次界面，发现摇杆没了（比如切换页面、刷新界面）会自动补注入。
+> 后台守护（`daemon.py`）每 4 秒巡检一次：发现古风桥不见了（比如页面刷新、重启），会自动把 v15 桥接与滑杆库重新注入。彻底退出后如走正常桌面图标（不带调试口）启动，守护不会再注入；再用 `start-slider.cmd` 打开即恢复。
 
 ---
 
-## 它怎么适配不同模型的思考档位？
+## 档位适配规则（只认位置，不认名字）
 
-滑杆本体是 **4 个物理槽位**，桥接脚本（`gufeng_bridge.js`）会自动读取 Cherry 当前模型原生弹窗里的真实选项：
+自动剔除 `default`（默认）并按 `value` 去重后，模型有几个真实档位 `GEARS`，就按**第 1~N 个位置**套固定名：
 
-- **自动剔除 `default`（默认）**，只保留真正的思考档位。
-- **自动翻译成中文刻度**：
-  - `none` → 关（止水无波）
-  - `minimal` → 最小（风起青萍）
-  - `low` → 低（微岚初起）
-  - `medium` → 中（流云出岫）
-  - `high` → 高（气象万千）
-  - `xhigh` → 极高（星河入画）
-  - `max` → 最大（登峰造极）
-  - `auto` → 自动（顺其自然）
-- **物理槽位映射规则**：
-  - 模型只有 **2 档**（如只有 `low`/`high`，或 `none`/`high`）：点亮**最左、最右**两个刻度 `[0, 3]`，中间刻度自动隐藏，往左滑到底=关/低，往右滑到底=高。
-  - 模型有 **3 档**（如 `low/medium/high`）：点亮**左、中、右**三个槽位 `[0, 1, 3]`。
-  - 模型有 **4 档**（如 `none/low/high/max` 或 `low/medium/high/xhigh`）：四个槽位全部点亮 `[0, 1, 2, 3]`。
-  - 模型原生 **≥5 档**：目前桥接会均匀映射到这 4 个物理槽位上（不会漏掉最高档，但不会变成 5 段物理滑块，特此如实说明）。
-- **切换模型自动跟随**：每 1.2 秒检测一次模型按钮变化，换模型后 1～2 秒内自动重新探测并更新刻度与当前档位；拨动滑杆时直接触发 Cherry 原生档位单选按钮，确保**真正修改了模型请求参数**，不是只改个好看的字。
+| 模型真实档位数量（剔除 default 后） | 显示给我们的档位 | 折扇 |
+| --- | --- | --- |
+| **2 档** | `低 / 高` | 无 |
+| **3 档** | `低 / 中 / 高` | 无 |
+| **4 档** | `关 / 低 / 中 / 高` | 无 |
+| **5 档** | `关 / 低 / 中 / 高` + 折扇 `极` | 有，点折扇触发原生最高档 |
+| **6 档及以上** | 自动抽 5 个代表档显示 `关 / 低 / 中 / 高 / 极` | 有，最高档一定保留 |
+
+- **6 档及以上抽水档规则**：第 1 档（最低）与最后 1 档（最高）必留，中间用 `round(k*(n-1)/4)` 均匀挑 3 个代表档凑齐 5 个位置，被抽掉的中间档不会被调用（若原生恰好停在被抽掉的中间档，面板会就近落到相邻格，不会报错）。
+- **古诗固定配名**：关→止水无波，低→微岚初起，中→流云出岫，高→气象万千，极→千里江山。
+- **真实调参保证**：点我们的某一格时，桥接会后台短暂打开 Cherry 原生弹窗、定位到该位置对应的 `button[role="radio"]` 并触发真实点击，完成后自动关闭弹窗。拨动滑杆切档同时支持键盘方向键。
+- **切换模型跟随**：内置模型标识监听，切换模型后自动重新探测新模型的档位列表与当前档位，1～2 秒内重排；不支持思考档位的模型会自动隐藏古风小胶囊。
 
 ---
 
@@ -48,35 +45,34 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `gufeng_slider_v7_lib.js` | 古风金莲 WebGL 摇杆本体（带 `setLabels(names, poems, seals)` 方法支持动态改字，刻度文字防换行） |
-| `gufeng_bridge.js` | Cherry 桥接适配层：插入胶囊按钮与浮层、探测原生档位、槽位映射、联动点击原生 `button[role="radio"]`、监听模型切换 |
-| `daemon.py` | 守护进程：连 `http://127.0.0.1:9222` 找到 Cherry 主窗口（`/windows/main/index.html`），检查摇杆是否已挂载，不在则用 `Runtime.evaluate` 注入合并后的 JS；带单实例锁防止重复运行 |
-| `start.py` / `start-slider.cmd` | 一键启动：自动定位 `Cherry Studio.exe` → 检查/安装依赖 → 以 `--remote-debugging-port=9222` 启动 Cherry → 后台拉起 `daemon.py` |
-| `stop.py` / `stop-restore.cmd` | 停止守护 + 用 CDP `Page.reload` 刷新主窗口，立即还原官方原生控件 |
+| `gufeng_slider_v15_lib.js` | v15 古风滑杆本体（WebGL 展卷山水 + 立体金莲炸裂 + 青红双丝带，通用 mount API） |
+| `gufeng_bridge.js` | Cherry 专用桥接（胶囊插入、原生档位探测、抽水档位置映射、MutationObserver 安全改档、切模型跟随） |
+| `daemon.py` | 守护进程：连 `127.0.0.1:9222` 检查桥是否存活，掉了自动合并 `bridge + lib` 注入；带单实例锁防重复运行 |
+| `start.py` / `start-slider.cmd` | 一键启动：找 Cherry → 装依赖 → 以 `--remote-debugging-port=9222` 拉起 Cherry → 后台启动守护 |
+| `stop.py` / `stop-restore.cmd` | 停守护 + `Page.reload` 刷新 Cherry 主界面，立刻恢复官方原生控件 |
 
 ---
 
 ## 常见问题（FAQ）
 
-**Q1：提示找不到 `Cherry Studio.exe` 怎么办？**
-你装在了自定义目录。在命令行执行：
+**Q1：提示找不到 `Cherry Studio.exe`？**
+自定义安装路径的话执行：
 ```bat
 set CHERRY_EXE=D:\你的安装路径\Cherry Studio\Cherry Studio.exe
 python start.py
 ```
-或者直接编辑 `start.py` 里 `candidates` 列表，把你的路径加进去。
+或把 `Cherry Studio.exe` 拖到 `start.py` 上运行。
 
-**Q2：9222 端口被别的程序占了怎么办？**
-先 `set CHERRY_DEBUG_PORT=9333` 再运行 `python start.py`（`daemon.py` 也会自动读同一个环境变量）。
+**Q2：9222 端口被占用？**
+先 `set CHERRY_DEBUG_PORT=9333` 再运行 `python start.py`（`daemon.py` 会读同一环境变量）。
 
-**Q3：Cherry 更新了软件版本后摇杆不见了？**
-先双击一次 `start-slider.cmd`（或把 Cherry 完全退出再正常打开，守护进程会在它开启调试口时自动注入）。
-如果 Cherry 大改版把原生思考档位的 `button[role="radio"]` 结构改掉了，桥接的 `probeNativeEfforts()` 需要跟着更新选择器——欢迎提 Issue。
-
-**Q4：Mac 能用吗？**
-`gufeng_bridge.js` 和 `daemon.py` 跨平台通用；`start.py` 里的自动找路径写的是 Windows 路径，Mac 用户手动用命令行以调试口启动即可：
+**Q3：Mac 能用吗？**
+`gufeng_bridge.js` 与 `daemon.py` 本身跨平台；Mac 用命令行带调试参数启动后运行 `python3 daemon.py` 即可：
 ```bash
 /Applications/Cherry\ Studio.app/Contents/MacOS/Cherry\ Studio --remote-debugging-port=9222 &
+python3 -m pip install websocket-client
 python3 daemon.py
 ```
-（Mac 的 Linux 同理，将可执行文件路径替换为 Cherry 的启动二进制即可。注入部分已在 Windows 实测，Mac/Linux 逻辑相同但未逐一实测，遇到问题欢迎反馈。）
+
+**Q4：切模型后没立刻变？**
+每次切模型桥接会自动探测原生档位。若个别第三方模型切换时界面重绘慢，稍等 1～2 秒或手动点开一次古风面板就会立即重新同步。如果你的 Cherry 版本把原生单选结构改了（不再是 `button[role="radio"]`），欢迎提 Issue 或改用根目录 `sliders/gufeng-adapter.js` 自定义选择器接入。

@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("CHERRY_DEBUG_PORT", "9222"))
 LOCK_PORT = int(os.environ.get("CHERRY_SLIDER_LOCK_PORT", "9123"))
 BRIDGE_JS_FILE = os.path.join(HERE, "gufeng_bridge.js")
-LIB_JS_FILE = os.path.join(HERE, "gufeng_slider_v7_lib.js")
+LIB_JS_FILE = os.path.join(HERE, "gufeng_slider_v15_lib.js")
 LOG = os.path.join(HERE, "daemon.log")
 PID_FILE = os.path.join(HERE, "daemon.pid")
 
